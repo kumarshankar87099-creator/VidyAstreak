@@ -1,0 +1,29 @@
+{
+  "name": "VidyaStreak — Class 1–12 Bilingual Quiz",
+  "short_name": "VidyaStreak",
+  "description": "NCERT/CBSE Class 1–12 bilingual quiz app for Math, GK, English, Hindi, Physics, Chemistry & Biology with Daily Streak.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F7FC",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "appName": "VidyaStreak",
+  "package": "com.vidyastreak.app",
+  "version": "1.3.2",
+  "versionCode": 8,
+  "releaseDate": "2026-12-30",
+  "webUrl": "https://vidiya-steak.web.app/app/",
+  "downloadPage": "https://vidiya-steak.web.app/",
+  "apkUrl": "",
+  "apkSize": "497 KB",
+  "sha256": "4e61a6f817cf1ac7bc08318a20ab984a54f30e50ecbc010d462da587138003cb",
+  "notes": {
+    "en": "New Support Center (FAQ, Error Tickets & Email Alerts), AI Assignment Studio (Generator + Solver), Offline Mode with Study Material, Formula Tips & Auto-Sync, Custom Study Planner, Quick Revision Flashcards & Leaderboard!",
+    "hi": "नया सपोर्ट सेंटर (FAQ, त्रुटि टिकट व ईमेल अलर्ट), AI असाइनमेंट स्टूडियो (जनरेटर + सॉल्वर), ऑफ़लाइन मोड व स्टडी मटेरियल ऑटो-सिंक, कस्टम स्टडी प्लानर, फ्लैशकार्ड व लीडरबोर्ड!"
+  }
+}

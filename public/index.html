@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="theme-color" content="#4F46E5" />
+  <title>VidyaStreak — Free Class 1–12 Bilingual NCERT Quiz App (APK & Web)</title>
+  <meta name="description" content="Download VidyaStreak v1.3.2 — a 100% free, offline-first Class 1–12 & Bihar Board (BSEB) quiz app with AI Assignment Studio, Support Center, Offline Study Library & Auto-Sync, Study Planner, Flashcards & Leaderboard." />
+  <meta property="og:title" content="VidyaStreak v1.3.2 — AI Assignment, Offline Notes, Study Planner & BSEB Quiz" />
+  <meta property="og:description" content="Free offline Android APK & Web App. Support Center, AI Assignment Studio, Offline Study Material + Auto-Sync, Flashcards, Study Planner, Leaderboard & 2027 BSEB Board." />
+  <meta property="og:image" content="./feature-graphic.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #F5F7FC;
+      --surface: #FFFFFF;
+      --surface-2: #EEF1F8;
+      --text: #0F172A;
+      --text-2: #475569;
+      --text-3: #64748B;
+      --border: #E2E8F0;
+      --primary: #4F46E5;
+      --primary-2: #7C3AED;
+      --primary-soft: #EEF2FF;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 60px rgba(79, 70, 229, 0.18);
+      --radius: 22px;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1020;
+      --surface: #131A2D;
+      --surface-2: #1C2540;
+      --text: #F1F5F9;
+      --text-2: #CBD5E1;
+      --text-3: #94A3B8;
+      --border: #26314F;
+      --primary: #6366F1;
+      --primary-2: #8B5CF6;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Noto Sans Devanagari', 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; height: 68px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: -0.02em;
+    }
+    .brand img { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a {
+      text-decoration: none; font-size: 14px; font-weight: 600; color: var(--text-2);
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      height: 36px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-btn:hover { border-color: var(--primary); }
+    .lang-switch {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .lang-switch button {
+      border: none; background: transparent; color: var(--text-2);
+      font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .lang-switch button.active { background: var(--primary); color: #fff; }
+    @media (max-width: 780px) { .nav-links { display: none; } }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 54px;
+      background:
+        radial-gradient(640px 320px at 15% 10%, rgba(79, 70, 229, 0.12), transparent 70%),
+        radial-gradient(520px 300px at 90% 15%, rgba(124, 58, 237, 0.14), transparent 70%);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px; align-items: center;
+    }
+    @media (max-width: 880px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero-actions, .hero-badges { justify-content: center; }
+      .hero-visual { margin-top: 8px; }
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-soft); color: var(--green);
+      font-weight: 800; font-size: 12.5px; letter-spacing: 0.03em;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.1; letter-spacing: -0.03em;
+    }
+    .grad-text {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 18.5px);
+      color: var(--text-2); margin: 0 0 26px; max-width: 560px;
+    }
+    @media (max-width: 880px) { .hero-sub { margin-inline: auto; } }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 24px; border-radius: 15px; text-decoration: none;
+      font-weight: 800; font-size: 15.5px; border: none; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(79, 70, 229, 0.38); }
+    .btn-secondary {
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mini-badge {
+      font-size: 12.5px; font-weight: 700; color: var(--text-2);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
+    }
+
+    /* Hero visual */
+    .hero-visual { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 290px; background: #0F172A; border-radius: 40px; padding: 11px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .phone-frame img {
+      width: 100%; display: block; border-radius: 30px;
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .trust-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px; text-align: center;
+    }
+    .trust-item strong { display: block; font-size: 22px; color: var(--primary); letter-spacing: -0.02em; }
+    .trust-item span { font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+
+    /* Sections */
+    section { padding: 60px 0; }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 38px; }
+    .sec-kicker {
+      display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--primary); background: var(--primary-soft);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .sec-head h2 { margin: 0 0 8px; font-size: clamp(25px, 3.6vw, 34px); letter-spacing: -0.02em; }
+    .sec-head p { margin: 0; color: var(--text-2); font-size: 15.5px; }
+
+    /* Subjects */
+    .subject-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .subj-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px;
+      display: flex; gap: 14px; align-items: flex-start;
+      box-shadow: var(--shadow-sm);
+    }
+    .subj-ico {
+      width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px;
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    }
+    .subj-card h3 { margin: 0 0 3px; font-size: 16.5px; }
+    .subj-card p { margin: 0 0 8px; font-size: 13.5px; color: var(--text-2); }
+    .subj-tag {
+      display: inline-block; font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2);
+    }
+
+    /* Features */
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; box-shadow: var(--shadow-sm);
+    }
+    .feat-emoji {
+      width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+      font-size: 21px; background: var(--primary-soft); margin-bottom: 14px;
+    }
+    .feat-card h3 { margin: 0 0 6px; font-size: 17px; }
+    .feat-card p { margin: 0; font-size: 14px; color: var(--text-2); }
+
+    /* Screenshots */
+    .shots-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+    }
+    @media (max-width: 900px) { .shots-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .shots-row { grid-template-columns: 1fr; } }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-md);
+      transition: transform .2s;
+    }
+    .shot-card:hover { transform: translateY(-4px); }
+    .shot-card img { width: 100%; display: block; aspect-ratio: 9/16; object-fit: cover; }
+
+    /* Download & Verify Box */
+    .dl-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 28px; padding: 34px; box-shadow: var(--shadow-md);
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: start;
+    }
+    @media (max-width: 820px) { .dl-box { grid-template-columns: 1fr; padding: 24px; } }
+    .dl-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+    .dl-head img { width: 68px; height: 68px; border-radius: 18px; box-shadow: 0 8px 20px rgba(79,70,229,0.25); }
+    .dl-head h3 { margin: 0; font-size: 24px; }
+    .dl-head p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-3); }
+    .spec-table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14px; }
+    .spec-table td { padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .spec-table td:first-child { color: var(--text-3); font-weight: 600; width: 42%; }
+    .spec-table td:last-child { font-weight: 700; text-align: right; }
+    .sha-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px;
+    }
+    .sha-box code { word-break: break-all; font-family: ui-monospace, monospace; color: var(--text-2); }
+    .copy-btn {
+      flex: 0 0 auto; padding: 7px 11px; border-radius: 9px;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 12px;
+      border: none; cursor: pointer;
+    }
+    .steps-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+    }
+    .steps-card h4 { margin: 0 0 14px; font-size: 16px; }
+    .step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+    .step:last-child { margin-bottom: 0; }
+    .step-num {
+      width: 28px; height: 28px; flex: 0 0 28px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 800; font-size: 13px; display: grid; place-items: center;
+    }
+    .step p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-2); }
+
+    /* FAQ */
+    .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow-sm);
+    }
+    summary { font-weight: 700; font-size: 15.5px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 20px; color: var(--primary); font-weight: 800; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 10px 0 0; font-size: 14px; color: var(--text-2); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 32px 0; font-size: 13.5px; color: var(--text-3);
+    }
+    .foot-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .foot-links a { text-decoration: none; font-weight: 600; color: var(--text-2); }
+    .foot-links a:hover { color: var(--primary); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #0F172A; color: #fff; padding: 11px 18px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; opacity: 0; transition: all .22s; z-index: 100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="./icon-192.png" alt="VidyaStreak Logo" />
+        <span>VidyaStreak</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#subjects" data-i18n="navSubjects">Subjects</a>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#screenshots" data-i18n="navScreens">Screenshots</a>
+        <a href="#download" data-i18n="navDownload">Download</a>
+        <a href="./privacy.html" data-i18n="navPrivacy">Privacy</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langEn" class="active" type="button">EN</button>
+          <button id="langHi" type="button">हिंदी</button>
+        </div>
+        <button id="themeBtn" class="pill-btn" type="button" aria-label="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <div class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow" data-i18n="heroBadge">✓ 100% FREE • OFFLINE-FIRST • BSEB + NCERT</span>
+          <h1 data-i18n="heroTitle">Class 1–12 Bilingual <span class="grad-text">NCERT Quiz</span> App</h1>
+          <p class="hero-sub" data-i18n="heroSub">Master Math, GK, English, Hindi, Sanskrit, Physics, Chemistry &amp; Biology in English or हिंदी. Ultra-tiny 497 KB Android APK &amp; instant Web App with AI Assignment Studio, Study Planner, Flashcards &amp; Offline Notes.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./app/" data-i18n="ctaWeb">▶ Open Web App (Install PWA)</a>
+            <a class="btn btn-secondary" href="#download" id="heroApkBtn" data-i18n="ctaApk">⬇ Download Android APK (497 KB)</a>
+          </div>
+          <div class="hero-badges">
+            <span class="mini-badge">v1.3.2</span>
+            <span class="mini-badge">Android 7.0+</span>
+            <span class="mini-badge" data-i18n="bPerm">Offline + Auto-Sync</span>
+            <span class="mini-badge" data-i18n="bLogin">Optional Local Login</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="phone-frame">
+            <img src="./screenshots/screenshot-1-home.png" alt="VidyaStreak App Home Screen Preview" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust Strip -->
+    <div class="trust-strip">
+      <div class="container trust-grid">
+        <div class="trust-item"><strong>497 KB</strong><span data-i18n="tSize">Ultra-lightweight APK</span></div>
+        <div class="trust-item"><strong>8</strong><span data-i18n="tSubj">NCERT + Sanskrit</span></div>
+        <div class="trust-item"><strong>1–12</strong><span data-i18n="tClass">All School Classes</span></div>
+        <div class="trust-item"><strong>979+ ∞</strong><span data-i18n="tQs">Obj + Subj Q&amp;A (789+ BSEB)</span></div>
+        <div class="trust-item"><strong>0</strong><span data-i18n="tAds">Ads &amp; Trackers</span></div>
+      </div>
+    </div>
+
+    <!-- Bihar Board (BSEB) Special Banner -->
+    <section id="bseb" style="padding:46px 0 12px;">
+      <div class="container">
+        <div style="background:linear-gradient(135deg,#FFF7ED,#FEF2F2);border:1.5px solid #FDBA74;border-radius:26px;padding:28px;box-shadow:var(--shadow-md);display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between;">
+          <div style="max-width:640px;">
+            <span style="display:inline-block;background:#EA580C;color:#fff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:10px;" data-i18n="bsebTag">NEW v1.3.2 • AI ASSIGNMENT + SUPPORT + OFFLINE AUTO-SYNC + PLANNER</span>
+            <h2 style="margin:0 0 8px;font-size:clamp(22px,3vw,28px);color:#0F172A;" data-i18n="bsebTitle">789+ Unique BSEB Qs + Auto-Add &amp; 2027 Predicted Board</h2>
+            <p style="margin:0;color:#475569;font-size:14.5px;line-height:1.55;" data-i18n="bsebDesc"><strong>491 Objective MCQs</strong> + <strong>208 Subjective Q&amp;A</strong> (incl. Class 10 Sanskrit), <strong>NEW Dedicated 2027 Target Board</strong> (live PYQ trend analysis + 105 predicted Qs + Answer Key + Quiz + PDF), <strong>50% Rule OMR Simulator</strong> &amp; <strong>Hardened Security</strong>!</p>
+          </div>
+          <a class="btn btn-primary" style="background:linear-gradient(135deg,#EA580C,#DC2626);box-shadow:0 10px 22px rgba(234,88,12,.3);" href="./app/" data-i18n="bsebCta">🎯 Open 789+ BSEB Qs &amp; 2027 Board →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subjects -->
+    <section id="subjects">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="subjKicker">All 7 Subjects</span>
+          <h2 data-i18n="subjTitle">Built for NCERT &amp; CBSE Classes 1–12</h2>
+          <p data-i18n="subjSub">Every subject works offline in both English and हिंदी with instant explanations.</p>
+        </div>
+        <div class="subject-grid">
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(79,70,229,.12);color:#4F46E5;">±</div>
+            <div><h3 data-i18n="sMath">Mathematics</h3><p data-i18n="sMathD">Arithmetic, Algebra, Geometry, Trigonometry &amp; Calculus tailored to every class.</p><span class="subj-tag" data-i18n="tagUnl">Unlimited Generator</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(13,148,136,.12);color:#0D9488;">GK</div>
+            <div><h3 data-i18n="sGk">General Knowledge</h3><p data-i18n="sGkD">India, World, Space, History &amp; Civics across all 5 class bands.</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(37,99,235,.12);color:#2563EB;">Aa</div>
+            <div><h3 data-i18n="sEng">English</h3><p data-i18n="sEngD">Grammar, Tenses, Vocabulary, Idioms &amp; Literature fundamentals.</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(234,88,12,.12);color:#EA580C;">अ</div>
+            <div><h3 data-i18n="sHi">Hindi (हिंदी)</h3><p data-i18n="sHiD">व्याकरण, संधि, समास, मुहावरे, विलोम व हिंदी साहित्य।</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(124,58,237,.12);color:#7C3AED;">Φ</div>
+            <div><h3 data-i18n="sPhy">Physics</h3><p data-i18n="sPhyD">Motion, Force, Light, Electricity, Magnetism &amp; Energy.</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(5,150,105,.12);color:#059669;">Ch</div>
+            <div><h3 data-i18n="sChem">Chemistry</h3><p data-i18n="sChemD">Matter, Acids &amp; Bases, Periodic Table, Atoms &amp; Reactions.</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-ico" style="background:rgba(225,29,72,.12);color:#E11D48;">Bio</div>
+            <div><h3 data-i18n="sBio">Biology</h3><p data-i18n="sBioD">Plants, Human Body, Cell Structure, Ecology &amp; Genetics.</p><span class="subj-tag">30 Bilingual MCQs</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="featKicker">Features</span>
+          <h2 data-i18n="featTitle">Designed for Daily Consistency</h2>
+          <p data-i18n="featSub">Everything students need to practice faster, revise smarter, and stay motivated.</p>
+        </div>
+        <div class="feat-grid">
+          <div class="feat-card"><div class="feat-emoji">🔥</div><h3 data-i18n="f1T">Daily Streak &amp; Freezes</h3><p data-i18n="f1D">Track your daily streak, best record, and earn +1 Streak Freeze every 7 days (max 3) to protect busy days.</p></div>
+          <div class="feat-card"><div class="feat-emoji">🌐</div><h3 data-i18n="f2T">EN / हिंदी / Both Mode</h3><p data-i18n="f2D">Switch languages instantly — even mid-quiz — with bilingual questions, options, and explanations.</p></div>
+          <div class="feat-card"><div class="feat-emoji">⏱</div><h3 data-i18n="f3T">Practice &amp; Timed Test</h3><p data-i18n="f3D">Learn calmly with instant explanations in Practice Mode, or test speed in Timed Test &amp; Mega Quiz modes.</p></div>
+          <div class="feat-card"><div class="feat-emoji">🔖</div><h3 data-i18n="f4T">Bookmarks &amp; Wrong Qs</h3><p data-i18n="f4D">Star tricky questions and automatically revise every wrong answer from your dedicated revision queue.</p></div>
+          <div class="feat-card"><div class="feat-emoji">📊</div><h3 data-i18n="f5T">Mastery &amp; Study Calendar</h3><p data-i18n="f5D">View subject-wise accuracy bars, XP levels, achievement badges, focus tips, and your study calendar.</p></div>
+          <div class="feat-card"><div class="feat-emoji">🔒</div><h3 data-i18n="f6T">Private, Dark Mode &amp; Backup</h3><p data-i18n="f6D">Read-only HTTPS update check only, zero tracking, comfortable Dark Mode, sound chimes, and manual JSON Backup &amp; Restore.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section id="screenshots">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="scrKicker">Preview</span>
+          <h2 data-i18n="scrTitle">Inside VidyaStreak</h2>
+          <p data-i18n="scrSub">Clean, fast, distraction-free screens made for students on Android phones and browsers.</p>
+        </div>
+        <div class="shots-row">
+          <div class="shot-card"><img src="./screenshots/screenshot-1-home.png" alt="Home Screen with 7 subjects" loading="lazy" /></div>
+          <div class="shot-card"><img src="./screenshots/screenshot-2-quiz.png" alt="Bilingual quiz with explanation" loading="lazy" /></div>
+          <div class="shot-card"><img src="./screenshots/screenshot-3-streak.png" alt="Daily streak and calendar" loading="lazy" /></div>
+          <div class="shot-card"><img src="./screenshots/screenshot-4-progress.png" alt="Subject mastery and progress" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Verification -->
+    <section id="download" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="dlKicker">Free Download</span>
+          <h2 data-i18n="dlTitle">Get VidyaStreak v1.3.2</h2>
+          <p data-i18n="dlSub">Install the signed Android APK directly or use the instant Web App (PWA) with zero storage used.</p>
+        </div>
+        <div class="dl-box">
+          <div>
+            <div class="dl-head">
+              <img src="./icon-192.png" alt="VidyaStreak Icon" />
+              <div>
+                <h3>VidyaStreak</h3>
+                <p>com.vidyastreak.app • Offline Ready</p>
+              </div>
+            </div>
+            <div class="hero-actions" style="margin-bottom:16px;">
+              <a class="btn btn-primary" href="./app/" data-i18n="openPwaBtn">▶ Launch Web App (PWA)</a>
+              <button class="btn btn-secondary" id="boxApkBtn" type="button" data-i18n="dlBtn">⬇ Android APK Mirror Soon</button>
+            </div>
+            <p id="apkMirrorNote" style="margin:0 0 14px;font-size:13px;color:var(--text-2);background:var(--primary-soft);border-radius:12px;padding:10px 13px;" data-i18n="apkMirrorNote"><strong>Note:</strong> Firebase's free Spark plan blocks direct <code>.apk</code> hosting. Use the instant offline Web App (PWA) right now, or check back after the free GitHub Releases / Indus Appstore APK link is added.</p>
+            <table class="spec-table">
+              <tr><td data-i18n="spVer">Version</td><td>1.3.2 (Code 8)</td></tr>
+              <tr><td data-i18n="spSize">APK Size</td><td>497 KB (508,800 bytes)</td></tr>
+              <tr><td data-i18n="spAnd">Android Required</td><td>Android 7.0+ (API 24–34)</td></tr>
+              <tr><td data-i18n="spPerm">Permissions</td><td style="color:var(--green);" data-i18n="spNone">INTERNET only (update check)</td></tr>
+              <tr><td data-i18n="spPrice">Price &amp; Ads</td><td style="color:var(--green);" data-i18n="spFree">100% Free • No Subscription</td></tr>
+            </table>
+            <div style="font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px;">SHA-256 Checksum</div>
+            <div class="sha-box">
+              <code id="shaCode">4e61a6f817cf1ac7bc08318a20ab984a54f30e50ecbc010d462da587138003cb</code>
+              <button class="copy-btn" id="copyShaBtn" type="button" data-i18n="copyBtn">Copy</button>
+            </div>
+          </div>
+
+          <div class="steps-card">
+            <h4 data-i18n="instTitle">How to Install (Android APK)</h4>
+            <div class="step"><div class="step-num">1</div><p data-i18n="st1">Tap <strong>Download APK (497 KB)</strong> above — it downloads in less than a second.</p></div>
+            <div class="step"><div class="step-num">2</div><p data-i18n="st2">Open <strong>VidyaStreak.apk</strong> from your Downloads folder or notification bar.</p></div>
+            <div class="step"><div class="step-num">3</div><p data-i18n="st3">If Android prompts you, enable <em>"Install unknown apps"</em> for your browser, then tap <strong>Install</strong>.</p></div>
+            <div class="step"><div class="step-num">4</div><p data-i18n="st4">Open VidyaStreak — works 100% offline with zero login required!</p></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+            <h4 style="margin-bottom:8px;" data-i18n="pwaTitle">Or Use Without Installing</h4>
+            <p style="margin:0;font-size:13.5px;color:var(--text-2);" data-i18n="pwaDesc">Tap <a href="./app/" style="color:var(--primary);font-weight:700;">Open Web App</a> and use your browser menu → <em>"Add to Home Screen"</em> to install it as a PWA on Android, iPhone, or Desktop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker">FAQ</span>
+          <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary data-i18n="q1">Is VidyaStreak completely free?</summary>
+            <p data-i18n="a1">Yes. VidyaStreak is 100% free with zero subscriptions and zero in-app purchases. The Web/PWA is ad-free; the AdMob Android APK may show occasional post-quiz ads to keep the app free.</p>
+          </details>
+          <details>
+            <summary data-i18n="q2">Does it work without internet?</summary>
+            <p data-i18n="a2">Yes. Both the Android APK and installed Web App (PWA) work 100% offline after download. The APK only uses read-only HTTPS INTERNET access to check for app updates.</p>
+          </details>
+          <details>
+            <summary data-i18n="q3">Why does Android show "Install unknown apps"?</summary>
+            <p data-i18n="a3">Android shows this standard message whenever you install an APK directly from a website instead of the Play Store. You can verify the SHA-256 checksum above for peace of mind.</p>
+          </details>
+          <details>
+            <summary data-i18n="q4">Can I study in Hindi (हिंदी)?</summary>
+            <p data-i18n="a4">Yes! Toggle between English, हिंदी, or side-by-side EN+हिंदी mode anytime from the top bar or inside any quiz.</p>
+          </details>
+          <details>
+            <summary data-i18n="q5">Where is my streak and progress saved?</summary>
+            <p data-i18n="a5">Strictly on your own device (localStorage). Nothing is sent to any server. You can back up or restore your progress manually as JSON in Settings.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div><strong>VidyaStreak</strong> • Class 1–12 Bilingual NCERT Quiz App • © 2026</div>
+      <div class="foot-links">
+        <a href="./app/">Web App (PWA)</a>
+        <a href="#download">Android APK Info</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="#download">SHA-256</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">SHA-256 copied!</div>
+
+  <script>
+    // Direct APK hosted on Firebase Hosting (Blaze plan) or external free mirror (GitHub Releases):
+    const APK_DOWNLOAD_URL = '';
+
+    const I18N = {
+      en: {
+        navSubjects: 'Subjects', navFeatures: 'Features', navScreens: 'Screenshots', navDownload: 'Download', navPrivacy: 'Privacy',
+        heroBadge: '✓ 100% FREE • OFFLINE-FIRST • BSEB + NCERT',
+        heroTitle: 'Class 1–12 Bilingual <span class="grad-text">NCERT Quiz</span> App',
+        heroSub: 'Master Math, GK, English, Hindi, Sanskrit (10th BSEB), Physics, Chemistry & Biology. Ultra-tiny 497 KB Android APK with AI Assignment Studio, Support Center, Offline Study Library + Auto-Sync, Study Planner, Flashcards & Leaderboard.',
+        ctaApk: '⬇ Download Android APK (497 KB)', ctaWeb: '▶ Open Web App (Install PWA)',
+        bPerm: 'Offline + Auto-Sync', bLogin: 'Optional Local Login',
+        tSize: 'Ultra-lightweight APK', tSubj: 'NCERT + Sanskrit', tClass: 'All School Classes', tQs: 'Obj + Subj Q&A (789+ BSEB)', tAds: 'Ads & Trackers',
+        bsebTag: 'NEW v1.3.2 • AI ASSIGNMENT + SUPPORT + OFFLINE AUTO-SYNC + PLANNER',
+        bsebTitle: '789+ Unique BSEB Qs + Auto-Add &amp; 2027 Predicted Board',
+        bsebDesc: '<strong>491 Objective MCQs</strong> + <strong>208 Subjective Q&amp;A</strong> (incl. Class 10 Sanskrit), <strong>NEW Dedicated 2027 Target Board</strong> (live PYQ trend analysis + 105 predicted Qs + Answer Key + Quiz + PDF), <strong>50% Rule OMR Simulator</strong> &amp; <strong>Hardened Security</strong>!',
+        bsebCta: '🎯 Open 789+ BSEB Qs &amp; 2027 Board →',
+        subjKicker: 'All 7 Subjects', subjTitle: 'Built for NCERT & CBSE Classes 1–12', subjSub: 'Every subject works offline in both English and हिंदी with instant explanations.',
+        sMath: 'Mathematics', sMathD: 'Arithmetic, Algebra, Geometry, Trigonometry & Calculus tailored to every class.', tagUnl: 'Unlimited Generator',
+        sGk: 'General Knowledge', sGkD: 'India, World, Space, History & Civics across all 5 class bands.',
+        sEng: 'English', sEngD: 'Grammar, Tenses, Vocabulary, Idioms & Literature fundamentals.',
+        sHi: 'Hindi (हिंदी)', sHiD: 'व्याकरण, संधि, समास, मुहावरे, विलोम व हिंदी साहित्य।',
+        sPhy: 'Physics', sPhyD: 'Motion, Force, Light, Electricity, Magnetism & Energy.',
+        sChem: 'Chemistry', sChemD: 'Matter, Acids & Bases, Periodic Table, Atoms & Reactions.',
+        sBio: 'Biology', sBioD: 'Plants, Human Body, Cell Structure, Ecology & Genetics.',
+        featKicker: 'Features', featTitle: 'Designed for Daily Consistency', featSub: 'Everything students need to practice faster, revise smarter, and stay motivated.',
+        f1T: 'Daily Streak & Freezes', f1D: 'Track your daily streak, best record, and earn +1 Streak Freeze every 7 days (max 3) to protect busy days.',
+        f2T: 'EN / हिंदी / Both Mode', f2D: 'Switch languages instantly — even mid-quiz — with bilingual questions, options, and explanations.',
+        f3T: 'Practice & Timed Test', f3D: 'Learn calmly with instant explanations in Practice Mode, or test speed in Timed Test & Mega Quiz modes.',
+        f4T: 'Bookmarks & Wrong Qs', f4D: 'Star tricky questions and automatically revise every wrong answer from your dedicated revision queue.',
+        f5T: 'Mastery & Study Calendar', f5D: 'View subject-wise accuracy bars, XP levels, achievement badges, focus tips, and your study calendar.',
+        f6T: 'Private, Dark Mode & Backup', f6D: 'Read-only HTTPS update check only, zero tracking, comfortable Dark Mode, sound chimes, and manual JSON Backup & Restore.',
+        scrKicker: 'Preview', scrTitle: 'Inside VidyaStreak', scrSub: 'Clean, fast, distraction-free screens made for students on Android phones and browsers.',
+        dlKicker: 'Free Download', dlTitle: 'Get VidyaStreak v1.3.2', dlSub: 'Install the signed Android APK directly or use the instant Web App (PWA) with zero storage used.',
+        dlBtn: '⬇ Android APK Mirror Soon', openPwaBtn: '▶ Launch Web App (PWA)',
+        apkMirrorNote: '<strong>Note:</strong> Firebase\'s free Spark plan blocks direct <code>.apk</code> hosting. Use the instant offline Web App (PWA) right now, or check back after the free GitHub Releases / Indus Appstore APK link is added.',
+        spVer: 'Version', spSize: 'APK Size', spAnd: 'Android Required', spPerm: 'Permissions', spNone: 'INTERNET only (update check)', spPrice: 'Price & Ads', spFree: '100% Free • No Subscription',
+        copyBtn: 'Copy',
+        instTitle: 'How to Install (Android APK)',
+        st1: 'Tap <strong>Download APK (497 KB)</strong> above — it downloads in less than a second.',
+        st2: 'Open <strong>VidyaStreak.apk</strong> from your Downloads folder or notification bar.',
+        st3: 'If Android prompts you, enable <em>"Install unknown apps"</em> for your browser, then tap <strong>Install</strong>.',
+        st4: 'Open VidyaStreak — works 100% offline with zero login required!',
+        pwaTitle: 'Or Use Without Installing',
+        pwaDesc: 'Tap <a href="./app/" style="color:var(--primary);font-weight:700;">Open Web App</a> and use your browser menu → <em>"Add to Home Screen"</em> to install it as a PWA on Android, iPhone, or Desktop.',
+        faqTitle: 'Frequently Asked Questions',
+        q1: 'Is VidyaStreak completely free?', a1: 'Yes. VidyaStreak is 100% free with zero subscriptions and zero in-app purchases. The Web/PWA is ad-free; the AdMob Android APK may show occasional post-quiz ads to keep the app free.',
+        q2: 'Does it work without internet?', a2: 'Yes. Both the Android APK and installed Web App (PWA) work 100% offline after download. The APK only uses read-only HTTPS INTERNET access to check for app updates.',
+        q3: 'Why does Android show "Install unknown apps"?', a3: 'Android shows this standard message whenever you install an APK directly from a website instead of the Play Store. You can verify the SHA-256 checksum above for peace of mind.',
+        q4: 'Can I study in Hindi (हिंदी)?', a4: 'Yes! Toggle between English, हिंदी, or side-by-side EN+हिंदी mode anytime from the top bar or inside any quiz.',
+        q5: 'Where is my streak and progress saved?', a5: 'Strictly on your own device (localStorage). Nothing is sent to any server. You can back up or restore your progress manually as JSON in Settings.'
+      },
+      hi: {
+        navSubjects: 'विषय', navFeatures: 'सुविधाएँ', navScreens: 'स्क्रीनशॉट', navDownload: 'डाउनलोड', navPrivacy: 'गोपनीयता',
+        heroBadge: '✓ 100% मुफ़्त • ऑफ़लाइन-फ़र्स्ट • BSEB + NCERT',
+        heroTitle: 'कक्षा 1–12 द्विभाषी <span class="grad-text">NCERT क्विज़</span> ऐप',
+        heroSub: 'गणित, GK, अंग्रेज़ी, हिंदी, संस्कृत, भौतिकी, रसायन और जीव विज्ञान — केवल 497 KB Android APK, AI असाइनमेंट स्टूडियो, सपोर्ट सेंटर, ऑफ़लाइन स्टडी मटेरियल व ऑटो-सिंक, स्टडी प्लानर, फ्लैशकार्ड और लीडरबोर्ड।',
+        ctaApk: '⬇ Android APK डाउनलोड (497 KB)', ctaWeb: '▶ वेब ऐप खोलें (PWA इंस्टॉल)',
+        bPerm: 'ऑफ़लाइन + ऑटो-सिंक', bLogin: 'ऑफ़लाइन लोकल लॉगिन',
+        tSize: 'बेहद हल्का APK', tSubj: 'NCERT + संस्कृत', tClass: 'सभी कक्षाएँ', tQs: 'Obj + Subj प्रश्न (789+ BSEB)', tAds: 'विज्ञापन व ट्रैकर',
+        bsebTag: 'नया v1.3.2 • AI असाइनमेंट + सपोर्ट + ऑफ़लाइन ऑटो-सिंक + प्लानर',
+        bsebTitle: '789+ यूनिक BSEB प्रश्न + ऑटो-ऐड व 2027 संभावित बोर्ड',
+        bsebDesc: '<strong>491 Objective MCQs</strong> + <strong>208 Subjective प्रश्न-उत्तर</strong> (संस्कृत सहित), <strong>अलग 2027 टारगेट बोर्ड</strong> (PYQ विश्लेषण + 105 संभावित प्रश्न + Answer Key + क्विज़ + PDF), <strong>OMR सिमुलेटर</strong> और <strong>मजबूत सुरक्षा</strong>!',
+        bsebCta: '🎯 789+ BSEB प्रश्न व 2027 बोर्ड खोलें →',
+        subjKicker: 'सभी 7 विषय', subjTitle: 'NCERT और CBSE कक्षा 1–12 के लिए', subjSub: 'हर विषय ऑफ़लाइन चलता है — अंग्रेज़ी और हिंदी दोनों में तुरंत व्याख्या के साथ।',
+        sMath: 'गणित (Mathematics)', sMathD: 'हर कक्षा के अनुसार अंकगणित, बीजगणित, ज्यामिति व कैलकुलस।', tagUnl: 'असीमित प्रश्न जनरेटर',
+        sGk: 'सामान्य ज्ञान (GK)', sGkD: 'भारत, विश्व, अंतरिक्ष, इतिहास व नागरिक शास्त्र।',
+        sEng: 'अंग्रेज़ी (English)', sEngD: 'व्याकरण, काल (Tenses), शब्दावली व साहित्य।',
+        sHi: 'हिंदी (Hindi)', sHiD: 'व्याकरण, संधि, समास, मुहावरे, विलोम व हिंदी साहित्य।',
+        sPhy: 'भौतिक विज्ञान (Physics)', sPhyD: 'गति, बल, प्रकाश, विद्युत, चुंबकत्व व ऊर्जा।',
+        sChem: 'रसायन विज्ञान (Chemistry)', sChemD: 'पदार्थ, अम्ल-क्षार, आवर्त सारणी, परमाणु व अभिक्रियाएँ।',
+        sBio: 'जीव विज्ञान (Biology)', sBioD: 'पौधे, मानव शरीर, कोशिका, पारिस्थितिकी व आनुवंशिकी।',
+        featKicker: 'प्रमुख सुविधाएँ', featTitle: 'रोज़ाना पढ़ाई की आदत बनाएँ', featSub: 'तेज़ अभ्यास, स्मार्ट रिवीज़न और लगातार मोटिवेशन के लिए सब कुछ एक ऐप में।',
+        f1T: 'डेली स्ट्रीक व फ़्रीज़ सुरक्षा', f1D: 'रोज़ाना की स्ट्रीक ट्रैक करें और हर 7 दिन पर +1 स्ट्रीक फ़्रीज़ (अधिकतम 3) कमाएँ।',
+        f2T: 'EN / हिंदी / दोनों मोड', f2D: 'क्विज़ के बीच में भी कभी भी अंग्रेज़ी, हिंदी या दोनों भाषाओं में स्विच करें।',
+        f3T: 'अभ्यास व टाइम टेस्ट', f3D: 'तुरंत व्याख्या के साथ आराम से सीखें या टाइम टेस्ट व मेगा क्विज़ से स्पीड जाँचें।',
+        f4T: 'बुकमार्क व गलत प्रश्न रिवीज़न', f4D: 'कठिन प्रश्न सेव करें और गलत हुए प्रश्नों को अलग सूची से तुरंत दोहराएँ।',
+        f5T: 'मास्टरी व स्टडी कैलेंडर', f5D: 'विषयवार सटीकता बार, XP लेवल, बैज, फ़ोकस टिप्स और स्टडी कैलेंडर देखें।',
+        f6T: 'प्राइवेसी, डार्क मोड व बैकअप', f6D: 'केवल अपडेट जाँच हेतु HTTPS इंटरनेट, कोई ट्रैकिंग नहीं, डार्क मोड और JSON बैकअप/रीस्टोर सुविधा।',
+        scrKicker: 'प्रीव्यू', scrTitle: 'VidyaStreak के अंदर', scrSub: 'Android फ़ोन और ब्राउज़र के लिए साफ़, तेज़ और बिना ध्यान भटकाने वाला डिज़ाइन।',
+        dlKicker: 'मुफ़्त डाउनलोड', dlTitle: 'VidyaStreak v1.3.2 प्राप्त करें', dlSub: 'सीधे हस्ताक्षरित Android APK इंस्टॉल करें या बिना इंस्टॉल किए वेब ऐप (PWA) चलाएँ।',
+        dlBtn: '⬇ APK लिंक जल्द आ रहा है', openPwaBtn: '▶ वेब ऐप खोलें (PWA)',
+        apkMirrorNote: '<strong>नोट:</strong> Firebase के मुफ़्त Spark प्लान पर सीधी <code>.apk</code> फ़ाइल अपलोड नहीं होती। अभी तुरंत ऑफ़लाइन वेब ऐप (PWA) चलाएँ — जल्द ही GitHub Releases / Indus Appstore से APK डाउनलोड लिंक जोड़ा जाएगा।',
+        spVer: 'संस्करण', spSize: 'APK साइज', spAnd: 'आवश्यक Android', spPerm: 'अनुमतियाँ', spNone: 'केवल INTERNET (अपडेट जाँच)', spPrice: 'कीमत व विज्ञापन', spFree: '100% मुफ़्त • कोई सब्सक्रिप्शन नहीं',
+        copyBtn: 'कॉपी',
+        instTitle: 'इंस्टॉल कैसे करें (Android APK)',
+        st1: 'ऊपर <strong>APK डाउनलोड (497 KB)</strong> पर टैप करें — 1 सेकंड में डाउनलोड होगा।',
+        st2: 'Downloads फ़ोल्डर या नोटिफ़िकेशन से <strong>VidyaStreak.apk</strong> खोलें।',
+        st3: 'अगर Android पूछे, तो अपने ब्राउज़र के लिए <em>"Install unknown apps"</em> चालू करें और <strong>Install</strong> दबाएँ।',
+        st4: 'VidyaStreak खोलें — बिना लॉगिन के 100% ऑफ़लाइन काम करता है!',
+        pwaTitle: 'या बिना इंस्टॉल किए चलाएँ',
+        pwaDesc: '<a href="./app/" style="color:var(--primary);font-weight:700;">वेब ऐप खोलें</a> पर टैप करें और ब्राउज़र मेन्यू → <em>"Add to Home Screen"</em> से PWA के रूप में जोड़ें।',
+        faqTitle: 'अक्सर पूछे जाने वाले सवाल',
+        q1: 'क्या VidyaStreak पूरी तरह मुफ़्त है?', a1: 'हाँ, VidyaStreak 100% मुफ़्त है — इसमें कोई विज्ञापन या इन-ऐप खरीदारी नहीं है।',
+        q2: 'क्या यह बिना इंटरनेट चलता है?', a2: 'हाँ! डाउनलोड के बाद Android APK और इंस्टॉल किया गया वेब ऐप दोनों 100% ऑफ़लाइन चलते हैं।',
+        q3: '"Install unknown apps" क्यों दिखता है?', a3: 'Play Store के बाहर से APK इंस्टॉल करने पर Android यह सामान्य संदेश दिखाता है। आप ऊपर दिया SHA-256 चेकसम भी जाँच सकते हैं।',
+        q4: 'क्या हिंदी में पढ़ाई कर सकते हैं?', a4: 'जी हाँ! ऊपर दिए बटन या क्विज़ के अंदर कभी भी EN, हिंदी या EN+हिंदी चुन सकते हैं।',
+        q5: 'मेरी स्ट्रीक व डेटा कहाँ सेव रहता है?', a5: 'केवल आपके अपने डिवाइस पर (localStorage)। कोई डेटा किसी सर्वर पर नहीं भेजा जाता।'
+      }
+    };
+
+    const langEn = document.getElementById('langEn');
+    const langHi = document.getElementById('langHi');
+    function setLang(l) {
+      langEn.classList.toggle('active', l === 'en');
+      langHi.classList.toggle('active', l === 'hi');
+      document.documentElement.lang = l;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[l][k] !== undefined) el.innerHTML = I18N[l][k];
+      });
+    }
+    langEn.addEventListener('click', () => setLang('en'));
+    langHi.addEventListener('click', () => setLang('hi'));
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      themeBtn.textContent = dark ? '🌙' : '☀️';
+    });
+
+    const toast = document.getElementById('toast');
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+    const boxApkBtn = document.getElementById('boxApkBtn');
+    if (APK_DOWNLOAD_URL) {
+      const isHttps = APK_DOWNLOAD_URL.startsWith('https://');
+      const isRelative = APK_DOWNLOAD_URL.startsWith('./') || APK_DOWNLOAD_URL.startsWith('/');
+      if (isHttps || isRelative) {
+        const a = document.createElement('a');
+        a.className = 'btn btn-secondary';
+        a.href = APK_DOWNLOAD_URL;
+        if (isHttps) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        } else {
+          a.setAttribute('download', 'VidyaStreak.apk');
+        }
+        a.textContent = '⬇ Download APK (v1.3.2)';
+        boxApkBtn.replaceWith(a);
+        const heroApk = document.getElementById('heroApkBtn');
+        heroApk.href = APK_DOWNLOAD_URL;
+        if (!isHttps) heroApk.setAttribute('download', 'VidyaStreak.apk');
+        else heroApk.rel = 'noopener noreferrer';
+        document.getElementById('apkMirrorNote').style.display = 'none';
+      }
+    } else {
+      boxApkBtn.addEventListener('click', () => showToast('APK mirror coming soon — use Open Web App (PWA) meanwhile!'));
+    }
+    document.getElementById('copyShaBtn').addEventListener('click', async () => {
+      const sha = document.getElementById('shaCode').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(sha);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = sha; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      showToast('SHA-256 copied!');
+    });
+  </script>
+</body>
+</html>

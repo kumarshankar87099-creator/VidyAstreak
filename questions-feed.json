@@ -1,0 +1,199 @@
+{
+  "feedVersion": 1,
+  "updatedAt": "2026-12-28",
+  "title": "BSEB Bonus Auto-Feed Pack 1",
+  "questions": [
+    {
+      "id": "feed1_10_m1",
+      "subject": "math",
+      "band": "9-10",
+      "board": "bseb",
+      "examClass": 10,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 10th PYQ • Triangles",
+      "diff": "easy",
+      "q": {
+        "en": "In ΔABC, if DE ∥ BC with AD/DB = 2/3 and AE = 4 cm, what is EC?",
+        "hi": "ΔABC में यदि DE ∥ BC हो तथा AD/DB = 2/3 और AE = 4 सेमी हो, तो EC का मान होगा:"
+      },
+      "opts": {
+        "en": ["4 cm", "5 cm", "6 cm", "8 cm"],
+        "hi": ["4 सेमी", "5 सेमी", "6 सेमी", "8 सेमी"]
+      },
+      "ans": 2,
+      "exp": {
+        "en": "By Thales’ Theorem (BPT): AD/DB = AE/EC ⇒ 2/3 = 4/EC ⇒ EC = 6 cm.",
+        "hi": "थेल्स प्रमेय (BPT) से: AD/DB = AE/EC ⇒ 2/3 = 4/EC ⇒ EC = 6 सेमी।"
+      }
+    },
+    {
+      "id": "feed1_10_p1",
+      "subject": "physics",
+      "band": "9-10",
+      "board": "bseb",
+      "examClass": 10,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 10th PYQ • Magnetism",
+      "diff": "easy",
+      "q": {
+        "en": "What is the frequency of domestic AC electricity supply in India?",
+        "hi": "भारत में घरेलू प्रत्यावर्ती धारा (AC) की आवृत्ति कितनी होती है?"
+      },
+      "opts": {
+        "en": ["50 Hz", "60 Hz", "100 Hz", "220 Hz"],
+        "hi": ["50 Hz", "60 Hz", "100 Hz", "220 Hz"]
+      },
+      "ans": 0,
+      "exp": {
+        "en": "Indian domestic AC mains operate at 220 V and 50 Hz frequency.",
+        "hi": "भारत में घरेलू बिजली की आपूर्ति 220 V एवं 50 Hz आवृत्ति पर होती है।"
+      }
+    },
+    {
+      "id": "feed1_10_c1",
+      "subject": "chemistry",
+      "band": "9-10",
+      "board": "bseb",
+      "examClass": 10,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 10th PYQ • Acids & Bases",
+      "diff": "easy",
+      "q": {
+        "en": "What happens to the colour of blue litmus paper when dipped in an acid?",
+        "hi": "नीले लिटमस पत्र को अम्ल में डुबोने पर उसका रंग कैसा हो जाता है?"
+      },
+      "opts": {
+        "en": ["Turns red", "Turns yellow", "Turns green", "Remains blue"],
+        "hi": ["लाल हो जाता है", "पीला हो जाता है", "हरा हो जाता है", "नीला ही रहता है"]
+      },
+      "ans": 0,
+      "exp": {
+        "en": "Acids turn blue litmus paper red, while bases turn red litmus paper blue.",
+        "hi": "अम्ल नीले लिटमस पत्र को लाल कर देता है (क्षार लाल को नीला करता है)।"
+      }
+    },
+    {
+      "id": "feed1_10_b1",
+      "subject": "biology",
+      "band": "9-10",
+      "board": "bseb",
+      "examClass": 10,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 10th PYQ • Respiration",
+      "diff": "easy",
+      "q": {
+        "en": "In which organelle does aerobic cellular respiration mainly produce ATP?",
+        "hi": "वायवीय कोशिकीय श्वसन में ATP का निर्माण मुख्यतः किस कोशिकांग में होता है?"
+      },
+      "opts": {
+        "en": ["Ribosome", "Mitochondria", "Golgi body", "Vacuole"],
+        "hi": ["राइबोसोम", "माइटोकॉन्ड्रिया", "गॉल्जी काय", "रिक्तिका"]
+      },
+      "ans": 1,
+      "exp": {
+        "en": "Mitochondria generate ATP via aerobic respiration (powerhouse of the cell).",
+        "hi": "माइटोकॉन्ड्रिया में वायवीय श्वसन द्वारा ATP ऊर्जा का उत्पादन होता है।"
+      }
+    },
+    {
+      "id": "feed1_10_g1",
+      "subject": "gk",
+      "band": "9-10",
+      "board": "bseb",
+      "examClass": 10,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 10th PYQ • Geography",
+      "diff": "easy",
+      "q": {
+        "en": "Which river is called the \"Sorrow of Bihar\" (बिहार का शोक)?",
+        "hi": "किस नदी को \"बिहार का शोक\" कहा जाता है?"
+      },
+      "opts": {
+        "en": ["Ganga", "Kosi", "Sone", "Gandak"],
+        "hi": ["गंगा", "कोसी", "सोन", "गंडक"]
+      },
+      "ans": 1,
+      "exp": {
+        "en": "The Kosi river frequently changes course and causes severe floods in Bihar.",
+        "hi": "कोसी नदी बार-बार मार्ग बदलने और भीषण बाढ़ लाने के कारण बिहार का शोक कहलाती है।"
+      }
+    },
+    {
+      "id": "feed1_12_p1",
+      "subject": "physics",
+      "band": "11-12",
+      "board": "bseb",
+      "examClass": 12,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 12th PYQ • Optics",
+      "diff": "easy",
+      "q": {
+        "en": "On what principle does an optical fibre work?",
+        "hi": "प्रकाशीय तंतु (Optical Fibre) किस सिद्धांत पर कार्य करता है?"
+      },
+      "opts": {
+        "en": ["Polarisation", "Total Internal Reflection", "Diffraction", "Interference"],
+        "hi": ["ध्रुवण", "पूर्ण आंतरिक परावर्तन", "विवर्तन", "व्यतिकरण"]
+      },
+      "ans": 1,
+      "exp": {
+        "en": "Optical fibres transmit light signals via Total Internal Reflection (TIR).",
+        "hi": "प्रकाशीय तंतु पूर्ण आंतरिक परावर्तन (TIR) के सिद्धांत पर कार्य करता है।"
+      }
+    },
+    {
+      "id": "feed1_12_c1",
+      "subject": "chemistry",
+      "band": "11-12",
+      "board": "bseb",
+      "examClass": 12,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 12th PYQ • Coordination",
+      "diff": "med",
+      "q": {
+        "en": "What is the coordination number of Fe in [Fe(CN)₆]⁴⁻?",
+        "hi": "[Fe(CN)₆]⁴⁻ संकुल में Fe की उपसहसंयोजन संख्या (Coordination Number) क्या है?"
+      },
+      "opts": {
+        "en": ["2", "4", "6", "8"],
+        "hi": ["2", "4", "6", "8"]
+      },
+      "ans": 2,
+      "exp": {
+        "en": "Six monodentate CN⁻ ligands are bound directly to Fe, so coordination number = 6.",
+        "hi": "केंद्रीय धातु Fe से 6 एकदंती CN⁻ लिगेंड जुड़े हैं, अतः उपसहसंयोजन संख्या = 6।"
+      }
+    },
+    {
+      "id": "feed1_12_m1",
+      "subject": "math",
+      "band": "11-12",
+      "board": "bseb",
+      "examClass": 12,
+      "pyqUpdate": true,
+      "pyqTag": "Auto-Feed PYQ",
+      "ch": "BSEB 12th PYQ • Integration",
+      "diff": "easy",
+      "q": {
+        "en": "Evaluate the definite integral ∫₀^(π/2) cos x dx:",
+        "hi": "निश्चित समाकलन ∫₀^(π/2) cos x dx का मान क्या होगा?"
+      },
+      "opts": {
+        "en": ["0", "1", "−1", "π/2"],
+        "hi": ["0", "1", "−1", "π/2"]
+      },
+      "ans": 1,
+      "exp": {
+        "en": "[sin x]₀^(π/2) = sin(π/2) − sin(0) = 1 − 0 = 1.",
+        "hi": "[sin x]₀^(π/2) = sin(π/2) − sin(0) = 1 − 0 = 1।"
+      }
+    }
+  ]
+}

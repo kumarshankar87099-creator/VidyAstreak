@@ -1,0 +1,88 @@
+name: Build VidyaStreak AdMob APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'vidyastreak/**'
+      - 'src/**'
+      - 'css/**'
+      - 'android-gradle/**'
+      - 'build.js'
+      - '.github/workflows/build-admob-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK (API 35)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build latest web bundle (index.html)
+        run: |
+          if [ -f "vidyastreak/build.js" ]; then
+            node vidyastreak/build.js
+          else
+            node build.js
+          fi
+
+      - name: Decode release keystore (optional)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vidyastreak-release.jks"
+            echo "has_ks=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_ks=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK with Gradle (AdMob SDK)
+        env:
+          VIDYA_KS_PATH: ${{ steps.keystore.outputs.has_ks == 'true' && format('{0}/vidyastreak-release.jks', runner.temp) || '' }}
+          VIDYA_KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+          VIDYA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -d "vidyastreak/android-gradle" ]; then
+            cd vidyastreak/android-gradle
+          else
+            cd android-gradle
+          fi
+          if [ "${{ steps.keystore.outputs.has_ks }}" = "true" ]; then
+            gradle :app:assembleRelease --no-daemon
+          else
+            gradle :app:assembleDebug --no-daemon
+          fi
+
+      - name: Upload AdMob APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VidyaStreak-AdMob-APK
+          path: |
+            **/android-gradle/app/build/outputs/apk/release/*.apk
+            **/android-gradle/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

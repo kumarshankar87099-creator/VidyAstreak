@@ -1,0 +1,27 @@
+# Secrets & Signing Keystores — NEVER commit these!
+android/*.jks
+android/*.keystore
+android/*.bak
+android/.keystore.pass
+*.jks
+*.keystore
+.keystore.pass
+.env
+.env.*
+
+# Build outputs & APKs
+android/build/
+android-gradle/.gradle/
+android-gradle/build/
+android-gradle/app/build/
+android-gradle/local.properties
+dist/
+*.apk
+*.aab
+*.idsig
+
+# Firebase & Node caches
+.firebase/
+firebase-debug.log
+node_modules/
+.DS_Store

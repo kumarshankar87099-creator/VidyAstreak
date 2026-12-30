@@ -1,0 +1,97 @@
+{
+  "feedVersion": 1,
+  "updatedAt": "2026-12-30",
+  "title": "VidyaStreak Notes & Formula Tips Feed v1",
+  "tips": [
+    {
+      "id": "tip_phy_ohm_pow",
+      "subject": "physics",
+      "tag": { "en": "Formula Tip", "hi": "सूत्र ट्रिक" },
+      "title": { "en": "Ohm’s Power Triangle", "hi": "ओम व शक्ति शॉर्ट ट्रिक" },
+      "body": {
+        "en": "Remember P = VI, then substitute V = IR to get P = I²R or I = V/R to get P = V²/R. Use I²R for series circuits and V²/R for parallel!",
+        "hi": "P = VI याद रखें — श्रेणीक्रम (Series) में P = I²R और समानांतर (Parallel) में P = V²/R लगाएँ!"
+      }
+    },
+    {
+      "id": "tip_math_trig_palm",
+      "subject": "math",
+      "tag": { "en": "Exam Trick", "hi": "परीक्षा ट्रिक" },
+      "title": { "en": "sin Values in 5 Seconds", "hi": "sin मान 5 सेकंड में" },
+      "body": {
+        "en": "Write 0, 1, 2, 3, 4 → divide by 4 → take √ for sin 0°, 30°, 45°, 60°, 90°. Reverse the order for cos!",
+        "hi": "0, 1, 2, 3, 4 लिखें → 4 से भाग दें → वर्गमूल (√) लें = sin 0° से 90°! उल्टा लिख दें = cos!"
+      }
+    },
+    {
+      "id": "tip_chem_ph_blood",
+      "subject": "chemistry",
+      "tag": { "en": "Board Favorite", "hi": "बोर्ड फेवरेट" },
+      "title": { "en": "Acid vs Base Litmus & pH", "hi": "अम्ल-क्षार लिटमस ट्रिक" },
+      "body": {
+        "en": "AB-R: Acid turns Blue → Red (pH < 7). BR-B: Base turns Red → Blue (pH > 7). Human blood is slightly basic at pH 7.4.",
+        "hi": "ट्रिक 'अनिल': अम्ल → नीला → लाल (pH < 7)। क्षार: लाल → नीला (pH > 7)। मानव रक्त का pH = 7.4!"
+      }
+    },
+    {
+      "id": "tip_bio_heart_bp",
+      "subject": "biology",
+      "tag": { "en": "Quick Recall", "hi": "त्वरित याद" },
+      "title": { "en": "Heart & Blood Cheat Note", "hi": "हृदय व रक्त नोट" },
+      "body": {
+        "en": "Fish: 2 chambers | Amphibians/Reptiles: 3 | Birds/Mammals: 4 chambers. Normal BP = 120/80 mmHg (Systolic/Diastolic).",
+        "hi": "मछली: 2 कक्ष | उभयचर/सरीसृप: 3 | पक्षी/स्तनधारी: 4 कक्ष। सामान्य रक्तचाप = 120/80 mmHg।"
+      }
+    },
+    {
+      "id": "tip_hi_samas",
+      "subject": "hindi",
+      "tag": { "en": "Hindi Trick", "hi": "हिंदी ट्रिक" },
+      "title": { "en": "द्विगु बनाम द्वंद्व समास", "hi": "द्विगु व द्वंद्व पहचान" },
+      "body": {
+        "en": "द्विगु (Dwi = Two) starts with a NUMBER (चौराहा, पंचवटी). द्वंद्व has a pair with hyphen '-' (माता-पिता, दिन-रात).",
+        "hi": "द्विगु = पहला पद संख्या (चौराहा, त्रिलोक)। द्वंद्व = दो बराबर पद / योजक '-' (माता-पिता, सुख-दुःख)।"
+      }
+    },
+    {
+      "id": "tip_en_since_for",
+      "subject": "english",
+      "tag": { "en": "Grammar Tip", "hi": "व्याकरण टिप" },
+      "title": { "en": "Since vs For Rule", "hi": "Since और For नियम" },
+      "body": {
+        "en": "Use SINCE for a fixed starting point (since 2020, since Monday, since morning). Use FOR for a duration (for 2 hours, for 5 days).",
+        "hi": "निश्चित समय (Point of time) के लिए SINCE (since Monday, since 2020) और अवधि (Duration) के लिए FOR (for 2 hours, for 5 days)।"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "id": "sync_pack_board_tricks",
+      "subject": "math",
+      "icon": "💡",
+      "color": "#4F46E5",
+      "type": { "en": "Synced Formula Tips", "hi": "सिंक किए गए सूत्र टिप्स" },
+      "title": { "en": "Board 2027 Last-Minute Formula Tips", "hi": "बोर्ड 2027 अंतिम समय सूत्र टिप्स" },
+      "desc": { "en": "Auto-synced high-scoring shortcuts for Math, Physics & Chemistry", "hi": "गणित, भौतिकी व रसायन के ऑटो-सिंक किए गए हाई-स्कोरिंग शॉर्टकट्स" },
+      "sections": [
+        {
+          "h": { "en": "1. Fast Math Exam Shortcuts", "hi": "1. तेज़ गणित परीक्षा ट्रिक्स" },
+          "items": [
+            "Distance from origin (0,0) to (x,y) = √(x² + y²)",
+            "Area of equilateral triangle = (√3 / 4) a²",
+            "Discriminant D = 0 ⇒ roots are −b/2a, −b/2a",
+            "Sum of first n natural numbers = n(n + 1)/2"
+          ]
+        },
+        {
+          "h": { "en": "2. Physics & Chem Numerical Tips", "hi": "2. भौतिकी व रसायन न्यूमेरिकल टिप्स" },
+          "items": [
+            "Always convert focal length f from cm to m before using P = 1/f",
+            "Mirror sign rule: Real image ⇒ v negative, Virtual ⇒ v positive",
+            "Mole formula: n = Given mass (g) ÷ Molar mass (g/mol)"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        CENTRALIZED ADMOB CONFIGURATION (Production IDs configured 2026-12-30)
+        Publisher ID: pub-8481471190829410
+    -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-8481471190829410~2761208206</string>
+    <string name="admob_interstitial_unit_id" translatable="false">ca-app-pub-8481471190829410/8889777485</string>
+</resources>
