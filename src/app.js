@@ -1310,11 +1310,11 @@
             </div>
             <div class="bseb-count-pill tabular">${clsSubj.length} Q&amp;A</div>
           </div>
-          <div class="bseb-quick-row">
-            <button class="bseb-start-btn" id="openClassSubjBtn" style="flex:1.4;margin-top:0;">
+          <div class="bseb-quick-row bseb-quick-2">
+            <button class="bseb-start-btn" id="openClassSubjBtn" style="margin-top:0;">
               📖 ${hi ? `कक्षा ${cls} उत्तर खोलें` : `Open Class ${cls} Q&A`}
             </button>
-            <button class="bseb-quick-btn" id="openClassSubjPdfBtn" style="flex:0.9;">
+            <button class="bseb-quick-btn" id="openClassSubjPdfBtn">
               📄 ${hi ? `PDF डाउनलोड` : `PDF (Class ${cls})`}
             </button>
           </div>
@@ -1580,12 +1580,12 @@
       </div>
 
       <div class="card mt-12">
-        <div class="flex-row" style="justify-content:space-between">
-          <div>
+        <div class="flex-row" style="justify-content:space-between;gap:10px;">
+          <div style="min-width:0;flex:1;">
             <div style="font-weight:800;font-size:15px">${tr.levelPrefix} ${lvl.num} — ${escapeHtml(lvl.name)}</div>
             <div style="font-size:12px;color:var(--text-3)">${tr.totalXp}: <strong class="tabular">${state.xp} XP</strong> ${lvl.nextXp ? `(${lvl.nextXp - state.xp} XP → Lv ${lvl.num + 1})` : '• MAX!'}</div>
           </div>
-          <span style="font-size:26px">⭐</span>
+          <span style="font-size:26px;flex-shrink:0;">⭐</span>
         </div>
         <div class="sub-bar mt-8" style="height:8px"><i style="width:${lvl.pct}%;background:linear-gradient(90deg,#4F46E5,#7C3AED)"></i></div>
         <div style="font-size:12px;color:var(--text-3);margin-top:9px">${tr.freezeInfo}</div>
@@ -1646,7 +1646,7 @@
           <button class="btn btn-primary btn-sm mt-8" data-go-sub="${weak.s.id}">${escapeHtml(weak.s.name[state.lang])} →</button>
         </div>
         <div class="card mt-12">
-          <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="flex-row flex-wrap" style="justify-content:space-between;gap:8px;margin-bottom:8px">
             <div class="section-title">${tr.masteryTitle}</div>
             <div class="segmented">
               <button class="${masteryScope === 'class' ? 'active' : ''}" data-mscope="class">${tr.thisClass} ${state.selectedClass}</button>
@@ -1696,7 +1696,7 @@
               ? '🔁 <strong>स्मार्ट गलती टैग:</strong> गलत हुए प्रश्न बीच-बीच में अपने-आप क्विज़ में दोहराए जाते हैं। लगातार <strong>2 बार सही</strong> उत्तर देने पर टैग अपने-आप हट जाएगा!'
               : '🔁 <strong>Smart Mistake Tag:</strong> Missed questions automatically reappear occasionally in quizzes. Answer correctly <strong>2 times in a row</strong> to clear the tag!'}
           </div>
-          <div class="flex-row mb-8" style="margin-bottom:10px">
+          <div class="flex-row flex-wrap" style="margin-bottom:10px">
             <button class="btn btn-primary btn-sm" id="reviseWrongNow">${tr.startWrongQuiz} (${items.length})</button>
             <button class="btn btn-danger btn-sm" id="clearWrongBtn">${tr.clearWrong}</button>
           </div>
