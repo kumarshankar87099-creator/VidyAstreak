@@ -1,19 +1,29 @@
-name: Build VidyaStreak AdMob APK
+name: Build & Deploy VidyaStreak
 
 on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
     paths:
-      - 'vidyastreak/**'
       - 'src/**'
       - 'css/**'
+      - 'public/**'
       - 'android-gradle/**'
       - 'build.js'
+      - 'sw.js'
+      - 'version.json'
       - '.github/workflows/build-admob-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vidyastreak-deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
+    name: Build Signed AdMob APK & Publish Release
     runs-on: ubuntu-latest
 
     steps:
@@ -36,53 +46,103 @@ jobs:
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
 
+      - name: Verify JS/CSS & Build Web Bundle
+        run: |
+          for f in build.js sw.js src/*.js; do
+            node --check "$f"
+          done
+          node build.js
+          cp index.html android-gradle/app/src/main/assets/index.html
+          VER=$(node -e "console.log(require('./version.json').version)")
+          VCODE=$(node -e "console.log(require('./version.json').versionCode)")
+          echo "APP_VERSION=${VER}" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=${VCODE}" >> "$GITHUB_ENV"
+
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
-      - name: Build latest web bundle (index.html)
-        run: |
-          if [ -f "vidyastreak/build.js" ]; then
-            node vidyastreak/build.js
-          else
-            node build.js
-          fi
-
-      - name: Decode release keystore (optional)
-        id: keystore
+      - name: Decode fixed release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vidyastreak-release.jks"
-            echo "has_ks=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_ks=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::Missing KEYSTORE_BASE64 or KEYSTORE_PASS secret. Fixed release signing is required to prevent package conflicts."
+            exit 1
           fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vidyastreak-release.jks"
 
-      - name: Build APK with Gradle (AdMob SDK)
+      - name: Build Signed Release APK (AdMob SDK)
         env:
-          VIDYA_KS_PATH: ${{ steps.keystore.outputs.has_ks == 'true' && format('{0}/vidyastreak-release.jks', runner.temp) || '' }}
+          VIDYA_KS_PATH: ${{ runner.temp }}/vidyastreak-release.jks
           VIDYA_KS_PASS: ${{ secrets.KEYSTORE_PASS }}
-          VIDYA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VIDYA_KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'vidyastreak' }}
         run: |
-          if [ -d "vidyastreak/android-gradle" ]; then
-            cd vidyastreak/android-gradle
-          else
-            cd android-gradle
+          cd android-gradle
+          gradle :app:assembleRelease --no-daemon
+
+      - name: Verify APK Signature & Fixed Certificate Fingerprint
+        run: |
+          APK_PATH=$(ls android-gradle/app/build/outputs/apk/release/*.apk | head -n 1)
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Release APK not found!"
+            exit 1
           fi
-          if [ "${{ steps.keystore.outputs.has_ks }}" = "true" ]; then
-            gradle :app:assembleRelease --no-daemon
-          else
-            gradle :app:assembleDebug --no-daemon
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" | tee verify.log
+          EXPECTED_SHA256="104326e8c5c315d5d05a5b6206cedd44403b6d90a628aaaa01e9d3461169e719"
+          if ! grep -qi "$EXPECTED_SHA256" verify.log; then
+            echo "::error::Signer certificate SHA-256 mismatch! Expected $EXPECTED_SHA256"
+            exit 1
           fi
+          mkdir -p dist-ci
+          cp "$APK_PATH" dist-ci/VidyaStreak-AdMob.apk
+          cp "$APK_PATH" "dist-ci/VidyaStreak-v${APP_VERSION}-AdMob.apk"
+          (cd dist-ci && sha256sum VidyaStreak-AdMob.apk "VidyaStreak-v${APP_VERSION}-AdMob.apk" > SHA256SUMS.txt)
+          cat dist-ci/SHA256SUMS.txt
 
       - name: Upload AdMob APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: VidyaStreak-AdMob-APK
-          path: |
-            **/android-gradle/app/build/outputs/apk/release/*.apk
-            **/android-gradle/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          path: dist-ci/*
+
+      - name: Publish Signed APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSION }}
+          name: VidyaStreak v${{ env.APP_VERSION }} (Build ${{ env.APP_VERSION_CODE }})
+          body: |
+            Automated signed release build of **VidyaStreak v${{ env.APP_VERSION }}** (`versionCode ${{ env.APP_VERSION_CODE }}`).
+            Signed with the fixed project release certificate (`SHA-256: 10:43:26:E8:C5:C3:15:D5:D0:5A:5B:62:06:CE:DD:44:40:3B:6D:90:A6:28:AA:AA:01:E9:D3:46:11:69:E7:19`) for seamless in-place upgrades.
+          files: |
+            dist-ci/VidyaStreak-AdMob.apk
+            dist-ci/VidyaStreak-v${{ env.APP_VERSION }}-AdMob.apk
+            dist-ci/SHA256SUMS.txt
+
+  deploy-hosting:
+    name: Deploy Web/PWA to Firebase Hosting
+    needs: build-apk
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' }}
+    env:
+      HAS_FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Firebase Hosting (when FIREBASE_SERVICE_ACCOUNT is configured)
+        if: ${{ env.HAS_FB_SA == 'true' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: vidiya-steak
+
+      - name: Notice if FIREBASE_SERVICE_ACCOUNT not set
+        if: ${{ env.HAS_FB_SA != 'true' }}
+        run: |
+          echo "FIREBASE_SERVICE_ACCOUNT secret not configured; skipping automated Firebase Hosting deploy (local 'firebase deploy --only hosting' remains available)."

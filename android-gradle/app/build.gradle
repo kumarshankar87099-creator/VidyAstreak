@@ -16,8 +16,10 @@ android {
 
     signingConfigs {
         release {
-            def ksPath = System.getenv("VIDYA_KS_PATH")
-            def ksPass = System.getenv("VIDYA_KS_PASS")
+            def localKs = file("${rootDir}/../android/vidyastreak-release.jks")
+            def localPassFile = file("${rootDir}/../android/.keystore.pass")
+            def ksPath = System.getenv("VIDYA_KS_PATH") ?: (localKs.exists() ? localKs.absolutePath : "")
+            def ksPass = System.getenv("VIDYA_KS_PASS") ?: (localPassFile.exists() ? localPassFile.getText("UTF-8").trim() : "")
             def ksAlias = System.getenv("VIDYA_KEY_ALIAS") ?: "vidyastreak"
             if (ksPath && ksPass && file(ksPath).exists()) {
                 storeFile file(ksPath)
@@ -33,7 +35,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (System.getenv("VIDYA_KS_PATH") && System.getenv("VIDYA_KS_PASS") && file(System.getenv("VIDYA_KS_PATH")).exists()) {
+            if (signingConfigs.release.storeFile != null) {
                 signingConfig signingConfigs.release
             }
         }
