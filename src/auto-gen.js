@@ -692,20 +692,29 @@
   // =========================================================================
   // SMART ANTI-REPEAT & SPACED-REPETITION ENGINE (VIDYA_SMART_Q)
   // =========================================================================
+  function isEphemeralId(id) {
+    return typeof id === 'string' && id.startsWith('mgen-');
+  }
+
   function ensureMemory(state) {
     if (!state.qMemory || typeof state.qMemory !== 'object') state.qMemory = {};
+    if (!Array.isArray(state.seenIds)) state.seenIds = [];
+    if (!Array.isArray(state.recentQIds)) state.recentQIds = [];
+    if (!Array.isArray(state.disabledQIds)) state.disabledQIds = [];
     if (typeof state.quizSeq !== 'number' || !Number.isFinite(state.quizSeq)) state.quizSeq = 0;
     if (state.autoAddEnabled === undefined) state.autoAddEnabled = true;
     return state;
   }
 
-  function dedupePool(pool) {
+  function dedupePool(pool, disabledIds) {
     const seenIds = new Set();
     const seenEn = new Set();
+    const disabled = new Set(Array.isArray(disabledIds) ? disabledIds : []);
     const out = [];
     for (let i = 0; i < (pool || []).length; i++) {
       const q = pool[i];
       if (!q || !q.id || !q.q || !q.q.en) continue;
+      if (disabled.has(q.id)) continue;
       if (seenIds.has(q.id)) continue;
       const nk = normText(q.q.en);
       if (seenEn.has(nk)) continue;
@@ -718,12 +727,14 @@
 
   function pickQuestions(rawPool, count, state, opts) {
     ensureMemory(state);
-    const pool = dedupePool(rawPool);
+    const pool = dedupePool(rawPool, state.disabledQIds);
     const want = count === 'all' ? pool.length : Math.min(Number(count) || 10, Math.max(pool.length, Number(count) || 10));
     const qSeq = state.quizSeq || 0;
     const mem = state.qMemory;
+    const seenSet = new Set(state.seenIds);
+    const recentSet = new Set(state.recentQIds);
+    const allowWrong = !opts || opts.includeWrong !== false;
 
-    // 1. Due mistake-tagged questions (spaced repetition — interleave occasionally, max ~25%)
     const dueWrong = [];
     const unseen = [];
     const seenOld = [];
@@ -731,47 +742,53 @@
     for (let i = 0; i < pool.length; i++) {
       const q = pool[i];
       const m = mem[q.id];
-      if (!m || !m.seen) {
+      const hasSeen = seenSet.has(q.id) || (m && m.seen > 0);
+      if (!hasSeen) {
         unseen.push(q);
-      } else if (m.wrongTag && (m.dueAtQuiz || 0) <= qSeq && (m.lastQuiz || -1) < qSeq) {
+      } else if (allowWrong && m && m.wrongTag && !recentSet.has(q.id) && (m.dueAtQuiz || 0) <= qSeq && ((m.lastQuiz || 0) + 3) <= qSeq) {
         dueWrong.push({ q, m });
       } else {
-        seenOld.push({ q, m });
+        seenOld.push({ q, m: m || { seen: 1, lastQuiz: 0 } });
       }
     }
 
-    // Prioritize most-missed & oldest-due tagged questions
     dueWrong.sort((a, b) => (b.m.wrong - a.m.wrong) || ((a.m.dueAtQuiz || 0) - (b.m.dueAtQuiz || 0)));
-    const reviewCap = count === 'all'
-      ? dueWrong.length
-      : (want >= 5 ? Math.max(1, Math.min(dueWrong.length, Math.floor(want * 0.25))) : Math.min(dueWrong.length, 1));
+    const reviewCap = (!allowWrong || count === 'all')
+      ? 0
+      : (want >= 8 ? Math.min(2, dueWrong.length, Math.max(1, Math.floor(want * 0.15))) : Math.min(dueWrong.length, 1));
 
     const picked = [];
     const pickedIds = new Set();
+    const pickedNorms = new Set();
 
-    // Add due mistake-tagged questions with metadata badges
+    // 1. Gently mix at most 1-2 due mistake-tagged Qs (never from recent 100!)
     for (let i = 0; i < dueWrong.length && picked.length < reviewCap; i++) {
       const { q, m } = dueWrong[i];
+      const nk = normText(q.q.en);
+      if (pickedNorms.has(nk)) continue;
       picked.push(Object.assign({}, q, {
         _reviewTag: true,
         _wrongCount: m.wrong || 1,
         _reviewStreak: m.streak || 0
       }));
       pickedIds.add(q.id);
+      pickedNorms.add(nk);
     }
 
     // 2. Fill primarily with UNSEEN questions (never repeating!)
     const unseenShuf = shuffle(unseen);
     for (let i = 0; i < unseenShuf.length && picked.length < want; i++) {
       const q = unseenShuf[i];
-      if (pickedIds.has(q.id)) continue;
+      const nk = normText(q.q.en);
+      if (pickedIds.has(q.id) || pickedNorms.has(nk)) continue;
       picked.push(q);
       pickedIds.add(q.id);
+      pickedNorms.add(nk);
     }
 
     // 3. Auto-generate fresh questions if unseen pool is exhausted and autoAdd is enabled
     if (picked.length < want && state.autoAddEnabled && (!opts || opts.autoFill !== false)) {
-      const usedNorms = new Set(picked.map((q) => normText(q.q.en)));
+      const usedNorms = new Set(pickedNorms);
       pool.forEach((q) => usedNorms.add(normText(q.q.en)));
       const subFilter = (opts && opts.subFilter) || 'all';
       const clsFilter = (opts && opts.clsFilter) || 10;
@@ -786,35 +803,41 @@
         const s = targetSubs[guard % targetSubs.length];
         const c = s === 'sanskrit' ? 10 : (String(clsFilter) === '10' ? 10 : String(clsFilter) === '12' ? 12 : (guard % 2 ? 10 : 12));
         const g = generateFor(s, c, usedNorms);
-        if (g) {
+        if (g && !seenSet.has(g.id) && !pickedIds.has(g.id)) {
           picked.push(g);
           pickedIds.add(g.id);
+          usedNorms.add(normText(g.q.en));
           if (!Array.isArray(state.autoQuestions)) state.autoQuestions = [];
           if (state.autoQuestions.length < 240) state.autoQuestions.unshift(g);
         }
       }
     }
 
-    // 4. Fallback: oldest seen questions first (never immediate repeat!)
+    // 4. Fallback if all questions in this filter have been solved:
+    // Strongly prefer items NOT in recentSet, then oldest lastQuiz & lowest seen count
     if (picked.length < want && seenOld.length) {
       seenOld.sort((a, b) => {
+        const aRec = recentSet.has(a.q.id) ? 1 : 0;
+        const bRec = recentSet.has(b.q.id) ? 1 : 0;
+        if (aRec !== bRec) return aRec - bRec;
         const diffQ = (a.m.lastQuiz || 0) - (b.m.lastQuiz || 0);
         if (diffQ !== 0) return diffQ;
         return (a.m.seen || 0) - (b.m.seen || 0);
       });
-      // Slight shuffle inside earliest bucket so sessions feel fresh
-      const bucket = shuffle(seenOld.slice(0, Math.min(seenOld.length, Math.max(want * 2, 12))));
-      const rest = seenOld.slice(Math.min(seenOld.length, Math.max(want * 2, 12)));
+      const bucketSize = Math.min(seenOld.length, Math.max(want * 2, 16));
+      const bucket = shuffle(seenOld.slice(0, bucketSize));
+      const rest = seenOld.slice(bucketSize);
       const ordered = bucket.concat(rest);
       for (let i = 0; i < ordered.length && picked.length < want; i++) {
         const q = ordered[i].q;
-        if (pickedIds.has(q.id)) continue;
+        const nk = normText(q.q.en);
+        if (pickedIds.has(q.id) || pickedNorms.has(nk)) continue;
         picked.push(q);
         pickedIds.add(q.id);
+        pickedNorms.add(nk);
       }
     }
 
-    // Shuffle final list so mistake-tagged questions appear mixed in ("beech beech me kabhi")
     return shuffle(picked);
   }
 
@@ -822,6 +845,22 @@
     ensureMemory(state);
     if (!q || !q.id) return 'ok';
     const nextSeq = (state.quizSeq || 0) + 1;
+
+    // Always update recentQIds rolling cooldown (last 100 played questions)
+    state.recentQIds = state.recentQIds.filter((id) => id !== q.id);
+    state.recentQIds.unshift(q.id);
+    if (state.recentQIds.length > 100) state.recentQIds.length = 100;
+
+    // Ephemeral procedural math IDs (mgen-*) never repeat on their own; don't bloat qMemory/seenIds when correct
+    if (isEphemeralId(q.id) && isCorrect) {
+      return 'ok';
+    }
+
+    if (!isEphemeralId(q.id) && !state.seenIds.includes(q.id)) {
+      state.seenIds.push(q.id);
+      if (state.seenIds.length > 25000) state.seenIds.shift();
+    }
+
     const prev = state.qMemory[q.id] || {
       seen: 0, right: 0, wrong: 0, streak: 0, wrongTag: false, dueAtQuiz: 0, lastQuiz: 0, lastTs: 0
     };
@@ -835,7 +874,6 @@
       prev.streak = (prev.streak || 0) + 1;
       if (prev.wrongTag) {
         if (prev.streak >= 2) {
-          // Answered right 2 times in a row -> clear mistake tag!
           prev.wrongTag = false;
           prev.dueAtQuiz = 0;
           if (Array.isArray(state.wrongPool)) {
@@ -843,8 +881,7 @@
           }
           status = 'cleared';
         } else {
-          // One more occasional check after 4 quizzes
-          prev.dueAtQuiz = nextSeq + 4;
+          prev.dueAtQuiz = nextSeq + 5;
           status = 'progress';
         }
       }
@@ -852,8 +889,8 @@
       prev.wrong = (prev.wrong || 0) + 1;
       prev.streak = 0;
       prev.wrongTag = true;
-      // Schedule occasional spaced-repetition comeback: after 2 quizzes (or 1 if repeated mistake)
-      const gap = prev.wrong >= 2 ? 1 : 2;
+      // Return gently after 3-4 quizzes, never immediately on the next quiz!
+      const gap = prev.wrong >= 2 ? 3 : 4;
       prev.dueAtQuiz = nextSeq + gap;
       if (!Array.isArray(state.wrongPool)) state.wrongPool = [];
       if (!state.wrongPool.includes(q.id)) state.wrongPool.unshift(q.id);
@@ -865,22 +902,34 @@
     return status;
   }
 
+  function resetSeen(state) {
+    ensureMemory(state);
+    state.seenIds = [];
+    state.recentQIds = [];
+    Object.keys(state.qMemory).forEach((id) => {
+      const m = state.qMemory[id];
+      if (m && !m.wrongTag) delete state.qMemory[id];
+      else if (m) { m.seen = 0; m.lastQuiz = 0; }
+    });
+  }
+
   function getTaggedCount(state) {
     if (!state || !state.qMemory) return 0;
     return Object.values(state.qMemory).filter((m) => m && m.wrongTag).length;
   }
 
   function getUnseenStats(state, pool) {
-    const clean = dedupePool(pool || []);
+    const clean = dedupePool(pool || [], state && state.disabledQIds);
     const mem = (state && state.qMemory) || {};
+    const seenSet = new Set((state && Array.isArray(state.seenIds)) ? state.seenIds : []);
     let seen = 0, tagged = 0, due = 0;
     const seq = (state && state.quizSeq) || 0;
     clean.forEach((q) => {
       const m = mem[q.id];
-      if (m && m.seen > 0) seen++;
+      if (seenSet.has(q.id) || (m && m.seen > 0)) seen++;
       if (m && m.wrongTag) {
         tagged++;
-        if ((m.dueAtQuiz || 0) <= seq && (m.lastQuiz || -1) < seq) due++;
+        if ((m.dueAtQuiz || 0) <= seq && ((m.lastQuiz || 0) + 3) <= seq) due++;
       }
     });
     return { total: clean.length, seen, unseen: Math.max(0, clean.length - seen), tagged, due };
@@ -960,6 +1009,7 @@
     dedupePool,
     pickQuestions,
     recordAnswer,
+    resetSeen,
     ensureMemory,
     getTaggedCount,
     getUnseenStats,

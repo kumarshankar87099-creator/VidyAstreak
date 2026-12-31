@@ -364,7 +364,7 @@
       seenObj.add(q.id);
       uniqObj.push(q);
     }
-    const subj = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank() : [];
+    const subj = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank(state) : [];
     return { obj: uniqObj, subj };
   }
 

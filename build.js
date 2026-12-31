@@ -9,12 +9,14 @@ const css = read('css/style.css');
 const mathGen = read('src/math-gen.js');
 const qCore = read('src/questions-core.js');
 const qSci = read('src/questions-science.js');
+const qBank1to12 = read('src/questions-bank-1to12.js');
 const qBseb10 = read('src/questions-bseb-10.js');
 const qBseb12 = read('src/questions-bseb-12.js');
 const qBseb2027 = read('src/questions-bseb-2027.js');
 const qBsebExtra = read('src/questions-bseb-extra.js');
 const qBsebPred2027 = read('src/questions-bseb-pred-2027.js');
 const qBseb2027Super = read('src/questions-bseb-2027-super.js');
+const qBsebPred2027_100 = read('src/questions-bseb-pred-2027-100.js');
 const qBsebPyqUpdate = read('src/questions-bseb-pyq-update.js');
 const autoGen = read('src/auto-gen.js');
 const doubtSolver = read('src/doubt-solver.js');
@@ -25,11 +27,14 @@ const studyTools = read('src/study-tools.js');
 const qSubj1to5 = read('src/questions-subj-1to5.js');
 const qSubj6to8 = read('src/questions-subj-6to8.js');
 const qSubj9to11 = read('src/questions-subj-9to11.js');
+const qSubj500 = read('src/questions-subj-500.js');
 const qBsebSubj10 = read('src/questions-bseb-subj-10.js');
 const qBsebSubj12 = read('src/questions-bseb-subj-12.js');
 const bsebFeatures = read('src/bseb-features.js');
 const pred2027Board = read('src/pred-2027-board.js');
 const eventsArena = read('src/events-arena.js');
+const questionPapers = read('src/question-papers.js');
+const adminPanel = read('src/admin-panel.js');
 const appJs = read('src/app.js');
 
 const iconSvg = read('icon.svg');
@@ -153,12 +158,14 @@ ${css}
 ${mathGen}
 ${qCore}
 ${qSci}
+${qBank1to12}
 ${qBseb10}
 ${qBseb12}
 ${qBseb2027}
 ${qBsebExtra}
 ${qBsebPred2027}
 ${qBseb2027Super}
+${qBsebPred2027_100}
 ${qBsebPyqUpdate}
 ${autoGen}
 ${doubtSolver}
@@ -169,11 +176,14 @@ ${studyTools}
 ${qSubj1to5}
 ${qSubj6to8}
 ${qSubj9to11}
+${qSubj500}
 ${qBsebSubj10}
 ${qBsebSubj12}
 ${bsebFeatures}
 ${pred2027Board}
 ${eventsArena}
+${questionPapers}
+${adminPanel}
 ${appJs}
   </script>
 </body>

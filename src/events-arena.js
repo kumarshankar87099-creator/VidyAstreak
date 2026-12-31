@@ -293,22 +293,20 @@
 
     const sp = getSpotlight();
     let pool = rawPool.slice();
+    const prefCls = Number(state.selectedClass) || 10;
     if (kind === 'spotlight' && sp.sub !== 'all') {
-      const filtered = pool.filter((q) => q.subject === sp.sub);
+      const clsSubPool = pool.filter((q) => Number(q.examClass) === prefCls && q.subject === sp.sub);
+      const filtered = clsSubPool.length >= 6 ? clsSubPool : pool.filter((q) => q.subject === sp.sub);
       if (filtered.length >= 6) pool = filtered;
     } else if (kind === 'boss' || kind === 'blitz') {
-      // Mix user's class priority (10 or 12 if chosen, else all)
-      const prefCls = (state.selectedClass === 10 || state.selectedClass === 12) ? state.selectedClass : null;
-      if (prefCls) {
-        const clsPool = pool.filter((q) => Number(q.examClass) === prefCls);
-        if (clsPool.length >= 10) pool = clsPool;
-      }
+      const clsPool = pool.filter((q) => Number(q.examClass) === prefCls);
+      if (clsPool.length >= 10) pool = clsPool;
     }
 
     const want = kind === 'boss' ? 7 : 8;
     if (smart) {
       return smart.pickQuestions(pool, want, state, {
-        clsFilter: (state.selectedClass === 10 || state.selectedClass === 12) ? state.selectedClass : 'all',
+        clsFilter: prefCls,
         subFilter: kind === 'spotlight' ? sp.sub : 'all',
         autoFill: true
       });

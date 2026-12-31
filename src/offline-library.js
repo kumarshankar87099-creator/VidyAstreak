@@ -725,7 +725,7 @@ ${innerHtml}
   function buildRevisionBooklet(kind, cls, sub, state, hi) {
     const lang = hi ? 'hi' : 'en';
     const allObj = gatherObjBank(state);
-    const allSubj = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank() : [];
+    const allSubj = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank(state) : [];
     let qs = [];
     let ss = [];
     let title = '';
@@ -1060,7 +1060,7 @@ ${innerHtml}
 
     const renderMode = () => {
       const objCnt = gatherObjBank(state).length;
-      const subjCnt = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank().length : 0;
+      const subjCnt = root.VIDYA_BSEB_FEATURES ? root.VIDYA_BSEB_FEATURES.getSubjBank(state).length : 0;
       const allPacks = getAllPacks(state);
       const allTips = getAllTips(state);
       const kb = estimateStorageKb();

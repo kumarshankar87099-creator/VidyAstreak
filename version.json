@@ -1,16 +1,16 @@
 {
   "appName": "VidyaStreak",
   "package": "com.vidyastreak.app",
-  "version": "1.3.2",
-  "versionCode": 8,
-  "releaseDate": "2026-12-30",
+  "version": "1.4.0",
+  "versionCode": 9,
+  "releaseDate": "2026-12-31",
   "webUrl": "https://vidiya-steak.web.app/app/",
   "downloadPage": "https://vidiya-steak.web.app/",
   "apkUrl": "https://github.com/kumarshankar87099-creator/VidyAstreak/releases/latest/download/VidyaStreak-AdMob.apk",
   "apkSize": "2.82 MB",
   "sha256": "e40b2f7932b790488de9cee9a7068c144c792f2c68a2709501f0672a3f327c5c",
   "notes": {
-    "en": "New Support Center (FAQ, Error Tickets & Email Alerts), AI Assignment Studio (Generator + Solver), Offline Mode with Study Material, Formula Tips & Auto-Sync, Custom Study Planner, Quick Revision Flashcards & Leaderboard!",
-    "hi": "नया सपोर्ट सेंटर (FAQ, त्रुटि टिकट व ईमेल अलर्ट), AI असाइनमेंट स्टूडियो (जनरेटर + सॉल्वर), ऑफ़लाइन मोड व स्टडी मटेरियल ऑटो-सिंक, कस्टम स्टडी प्लानर, फ्लैशकार्ड व लीडरबोर्ड!"
+    "en": "2027 Main Board updated to 100 Objective + 100 Solved Subjective per main subject (3,000 Qs + Quiz), 12,000+ Class 1–12 Questions & Model Papers, Zero-Repeat Fix, Admin Panel & Layout Fixes!",
+    "hi": "2027 मुख्य बोर्ड में हर मुख्य विषय के 100 Objective + 100 हल सहित Subjective प्रश्न (कुल 3,000 प्रश्न व क्विज़), कक्षा 1–12 के 12,000+ प्रश्न व मॉडल पेपर, नो-रिपीट फिक्स और एडमिन पैनल!"
   }
 }

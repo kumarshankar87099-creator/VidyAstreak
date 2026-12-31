@@ -1556,7 +1556,7 @@ button {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 260;
   background: rgba(15, 23, 42, 0.55);
   display: none;
   align-items: center;
@@ -4065,4 +4065,35 @@ html { scroll-behavior: smooth; }
 .asgn-overlay, .ol-overlay, .sp-overlay, .fc-overlay { z-index: 75; }
 .doubt-overlay { z-index: 82; }
 .sup-overlay { z-index: 84; }
+.admin-overlay { z-index: 210; }
 .toast-wrap { z-index: 300; }
+
+/* Responsive Layout & Overflow Guards */
+.mega-left, .mega-left > div, .bseb-top > div, .ev-home-top > div, .ol-home-card > div, .asgn-list-top > div {
+  min-width: 0;
+}
+.mega-title, .mega-sub, .subj-qa-q > span:first-child, .pp-q-en, .pp-q-hi, .ol-pack-title, .ol-pack-desc {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.omr-active-bar {
+  top: calc(54px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 420px) {
+  .asgn-tabs {
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .asgn-tabs button {
+    font-size: 10.5px;
+    padding: 7px 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bseb-card {
+    padding: 14px 12px;
+  }
+  .subject-card {
+    padding: 12px;
+  }
+}

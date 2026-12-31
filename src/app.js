@@ -3,8 +3,8 @@
   'use strict';
 
   const STORAGE_KEY = 'vidyastreak_v1';
-  const APP_VERSION = '1.3.2';
-  const APP_VERSION_CODE = 8;
+  const APP_VERSION = '1.4.0';
+  const APP_VERSION_CODE = 9;
   window.VIDYA_APP_VERSION = APP_VERSION;
   const OFFICIAL_UPDATE_URL = 'https://vidiya-steak.web.app/';
   let updateCheckStatus = { state: 'idle', msg: '', remoteVer: '', notes: '', canReload: false };
@@ -223,6 +223,7 @@
     .concat(window.VIDYA_BSEB_EXTRA_OBJ || [])
     .concat(window.VIDYA_BSEB_PRED_OBJ || [])
     .concat(window.VIDYA_BSEB_2027_SUPER_OBJ || [])
+    .concat(window.VIDYA_BSEB_PRED_100_OBJ || [])
     .concat(window.VIDYA_BSEB_PYQ_UPDATE || []);
 
   const ALL_BSEB = window.VIDYA_SMART_Q ? window.VIDYA_SMART_Q.dedupePool(ALL_BSEB_STATIC) : ALL_BSEB_STATIC;
@@ -232,31 +233,39 @@
     ((window.VIDYA_BSEB_SUBJ_12 || []).length) +
     ((window.VIDYA_BSEB_EXTRA_SUBJ || []).length) +
     ((window.VIDYA_BSEB_PRED_SUBJ || []).length) +
-    ((window.VIDYA_BSEB_2027_SUPER_SUBJ || []).length);
+    ((window.VIDYA_BSEB_2027_SUPER_SUBJ || []).length) +
+    ((window.VIDYA_BSEB_PRED_100_SUBJ || []).length);
 
   const ALL_SUBJ_1_12_COUNT =
     ((window.VIDYA_SUBJ_1TO5 || []).length) +
     ((window.VIDYA_SUBJ_6TO8 || []).length) +
     ((window.VIDYA_SUBJ_9_11 || []).length) +
+    ((window.VIDYA_SUBJ_500 || []).length) +
     ALL_BSEB_SUBJ_COUNT;
 
   const ALL_CURATED = []
     .concat(window.VIDYA_CORE || [])
     .concat(window.VIDYA_SCIENCE || [])
     .concat((window.VIDYA_MATH && window.VIDYA_MATH.MATH_CURATED) || [])
+    .concat(window.VIDYA_BANK_1TO12 || [])
     .concat(ALL_BSEB);
 
   const Q_BY_ID = Object.fromEntries(ALL_CURATED.map((q) => [q.id, q]));
 
   function getDynamicBsebPool() {
     const extra = (state && Array.isArray(state.autoQuestions)) ? state.autoQuestions : [];
-    const merged = ALL_BSEB.concat(extra);
-    return window.VIDYA_SMART_Q ? window.VIDYA_SMART_Q.dedupePool(merged) : merged;
+    const adminQs = (state && Array.isArray(state.adminQuestions)) ? state.adminQuestions : [];
+    const merged = ALL_BSEB.concat(adminQs).concat(extra);
+    return window.VIDYA_SMART_Q ? window.VIDYA_SMART_Q.dedupePool(merged, state && state.disabledQIds) : merged;
   }
 
   function findQuestionById(id) {
     if (Q_BY_ID[id]) return Q_BY_ID[id];
     if (state && state.cachedQuestions && state.cachedQuestions[id]) return state.cachedQuestions[id];
+    if (state && Array.isArray(state.adminQuestions)) {
+      const a = state.adminQuestions.find((q) => q && q.id === id);
+      if (a) return a;
+    }
     if (state && Array.isArray(state.autoQuestions)) {
       const f = state.autoQuestions.find((q) => q && q.id === id);
       if (f) return f;
@@ -343,6 +352,13 @@
       syncMeta: { lastSyncTs: 0, notesFeedVersion: 0, lastStatus: 'idle', lastAdded: 0, dirtyProgress: 0, lastSnapshotTs: 0 },
       events: null,
       qMemory: {},
+      seenIds: [],
+      recentQIds: [],
+      disabledQIds: [],
+      adminQuestions: [],
+      adminSubjQuestions: [],
+      adminPapers: [],
+      adminCfg: { pinEnabled: true, pinSalt: '', pinHash: '', customPinSet: false },
       quizSeq: 0,
       history: [],
       learnedSubj: [],
@@ -369,7 +385,7 @@
 
   const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
-  const MAX_IMPORT_BYTES = 512 * 1024;
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
   const ALLOWED_AVATARS = ['🎓', '🔥', '📚', '🚀', '👑', '🌟', '🧠', '🦉', '🎯', '⚡'];
 
   function safeInt(v, min, max, fallback) {
@@ -471,8 +487,69 @@
       ? Array.from(new Set(parsed.wrongPool.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(0, 80)
       : [];
     base.learnedSubj = Array.isArray(parsed.learnedSubj)
-      ? Array.from(new Set(parsed.learnedSubj.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(0, 500)
+      ? Array.from(new Set(parsed.learnedSubj.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(0, 1500)
       : [];
+    base.seenIds = Array.isArray(parsed.seenIds)
+      ? Array.from(new Set(parsed.seenIds.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(-25000)
+      : [];
+    base.recentQIds = Array.isArray(parsed.recentQIds)
+      ? Array.from(new Set(parsed.recentQIds.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(0, 100)
+      : [];
+    base.disabledQIds = Array.isArray(parsed.disabledQIds)
+      ? Array.from(new Set(parsed.disabledQIds.filter((x) => typeof x === 'string' && SAFE_ID_RE.test(x)))).slice(0, 2000)
+      : [];
+    if (Array.isArray(parsed.adminQuestions)) {
+      base.adminQuestions = parsed.adminQuestions.slice(0, 500).map((raw) => {
+        const clean = sanitizeQuestionObj(raw);
+        if (!clean) return null;
+        clean.examClass = safeInt(raw && raw.examClass, 1, 12, 10);
+        clean.board = (clean.examClass === 10 || clean.examClass === 12) ? 'bseb' : 'ncert';
+        return clean;
+      }).filter(Boolean);
+    }
+    if (Array.isArray(parsed.adminSubjQuestions)) {
+      base.adminSubjQuestions = parsed.adminSubjQuestions.slice(0, 500).map((s) => {
+        if (!s || typeof s !== 'object' || !SAFE_ID_RE.test(String(s.id || ''))) return null;
+        if (!s.q || !s.a) return null;
+        const cls = safeInt(s.examClass, 1, 12, 10);
+        return {
+          id: String(s.id),
+          subject: SUB_MAP[s.subject] ? s.subject : 'gk',
+          examClass: cls,
+          band: CLASS_TO_BAND(cls),
+          board: (cls === 10 || cls === 12) ? 'bseb' : 'ncert',
+          marks: Number(s.marks) === 5 ? 5 : 2,
+          guess2027: cls === 10 || cls === 12,
+          ch: String(s.ch || 'Admin Q&A').slice(0, 60),
+          q: { en: String(s.q.en || '').slice(0, 500), hi: String(s.q.hi || s.q.en || '').slice(0, 500) },
+          a: { en: String(s.a.en || '').slice(0, 1500), hi: String(s.a.hi || s.a.en || '').slice(0, 1500) }
+        };
+      }).filter(Boolean);
+    }
+    if (Array.isArray(parsed.adminPapers)) {
+      base.adminPapers = parsed.adminPapers.slice(0, 50).map((p) => {
+        if (!p || typeof p !== 'object' || !SAFE_ID_RE.test(String(p.id || ''))) return null;
+        const title = String(p.title || '').trim().slice(0, 80);
+        if (!title) return null;
+        return {
+          id: String(p.id),
+          title,
+          cls: p.cls === 'all' ? 'all' : safeInt(p.cls, 1, 12, 10),
+          subject: p.subject === 'all' || SUB_MAP[p.subject] ? p.subject : 'all',
+          mcqCount: safeInt(p.mcqCount, 5, 100, 30),
+          subjCount: safeInt(p.subjCount, 0, 20, 5),
+          mins: safeInt(p.mins, 5, 180, 30)
+        };
+      }).filter(Boolean);
+    }
+    if (parsed.adminCfg && typeof parsed.adminCfg === 'object') {
+      base.adminCfg = {
+        pinEnabled: parsed.adminCfg.pinEnabled !== false,
+        pinSalt: String(parsed.adminCfg.pinSalt || '').slice(0, 32),
+        pinHash: String(parsed.adminCfg.pinHash || '').slice(0, 128),
+        customPinSet: !!parsed.adminCfg.customPinSet
+      };
+    }
 
     base.autoAddEnabled = parsed.autoAddEnabled !== false;
     base.autoUpdateEnabled = parsed.autoUpdateEnabled !== false;
@@ -691,7 +768,7 @@
       }).filter(Boolean);
     }
     if (parsed.qMemory && typeof parsed.qMemory === 'object' && !Array.isArray(parsed.qMemory)) {
-      const mKeys = Object.keys(parsed.qMemory).filter((k) => SAFE_ID_RE.test(k)).slice(-1500);
+      const mKeys = Object.keys(parsed.qMemory).filter((k) => SAFE_ID_RE.test(k)).slice(-20000);
       mKeys.forEach((id) => {
         const m = parsed.qMemory[id];
         if (!m || typeof m !== 'object') return;
@@ -972,7 +1049,10 @@
     if (type === 'bseb' || type === 'bseb2027' || type === 'pred2027') {
       const dynBseb = getDynamicBsebPool();
       const base =
-        type === 'pred2027' ? [].concat(window.VIDYA_BSEB_PRED_OBJ || []).concat(window.VIDYA_BSEB_2027_SUPER_OBJ || []) :
+        type === 'pred2027'
+          ? (window.VIDYA_PRED_2027_BOARD && window.VIDYA_PRED_2027_BOARD.getPredObj
+              ? window.VIDYA_PRED_2027_BOARD.getPredObj()
+              : [].concat(window.VIDYA_BSEB_PRED_OBJ || []).concat(window.VIDYA_BSEB_2027_SUPER_OBJ || []).concat(window.VIDYA_BSEB_PRED_100_OBJ || [])) :
         type === 'bseb2027' ? dynBseb.filter((q) => q.guess2027) :
         dynBseb;
       const pool = base.filter((q) => {
@@ -1002,12 +1082,16 @@
     const pickForSubject = (sub, n) => {
       const out = [];
       const seen = new Set();
+      const dynPool = ALL_CURATED.concat(state.adminQuestions || []).concat(state.autoQuestions || []);
       if (sub === 'math' && window.VIDYA_MATH) {
-        // Blend up to 30% curated math for this band (anti-repeat!), rest fresh procedural exact-class math!
-        const curatedRaw = ALL_CURATED.concat(state.autoQuestions || []).filter((q) => q.subject === 'math' && q.band === band);
-        const curTake = Math.min(Math.floor(n * 0.3), curatedRaw.length);
+        // Blend up to 40% curated exact-class math (anti-repeat!), rest fresh procedural exact-class math!
+        const exactCurated = dynPool.filter((q) => q.subject === 'math' && Number(q.examClass) === Number(cls));
+        const curatedRaw = exactCurated.length >= Math.ceil(n * 0.4)
+          ? exactCurated
+          : exactCurated.concat(dynPool.filter((q) => q.subject === 'math' && q.band === band && Number(q.examClass) !== Number(cls)));
+        const curTake = Math.min(Math.ceil(n * 0.4), curatedRaw.length);
         const curPicked = smart ? smart.pickQuestions(curatedRaw, curTake, state, { autoFill: false }) : shuffle(curatedRaw).slice(0, curTake);
-        curPicked.forEach((q) => { out.push(q); seen.add(q.id); });
+        curPicked.forEach((q) => { out.push(q); seen.add(q.id); seen.add(q.q.en); });
         let guard = 0;
         while (out.length < n && guard < n * 6) {
           guard++;
@@ -1020,46 +1104,43 @@
         return shuffle(out);
       }
 
-      // Curated + auto-added questions ordered by band closeness, using smart anti-repeat + mistake tagging!
-      const byDist = BANDS.map((b, i) => ({ b, d: Math.abs(i - bandIdx) }))
-        .sort((a, b) => a.d - b.d);
-      const dynCurated = ALL_CURATED.concat(state.autoQuestions || []);
-      const ranked = [];
-      for (const { b } of byDist) {
-        const cands = dynCurated.filter((q) => q.subject === sub && q.band === b);
-        if (smart) {
-          const picked = smart.pickQuestions(cands, n - ranked.length, state, { clsFilter: cls, subFilter: sub, autoFill: false });
-          for (const q of picked) {
-            if (ranked.length >= n) break;
-            if (!seen.has(q.id)) { ranked.push(q); seen.add(q.id); }
-          }
-        } else {
-          for (const q of shuffle(cands)) {
-            if (ranked.length >= n) break;
-            if (!seen.has(q.id)) { ranked.push(q); seen.add(q.id); }
-          }
+      // Strictly prioritize exact Class (1–12) questions first, then same band, then closest bands — single smart pick!
+      const exactCands = dynPool.filter((q) => q.subject === sub && Number(q.examClass) === Number(cls));
+      let prioritized = exactCands;
+      if (prioritized.length < n) {
+        const byDist = BANDS.map((b, i) => ({ b, d: Math.abs(i - bandIdx) })).sort((a, b) => a.d - b.d);
+        const extra = [];
+        for (const { b } of byDist) {
+          dynPool.forEach((q) => {
+            if (q.subject === sub && q.band === b && Number(q.examClass) !== Number(cls)) extra.push(q);
+          });
+          if (prioritized.length + extra.length >= n * 2) break;
         }
-        if (ranked.length >= n) break;
+        prioritized = prioritized.concat(extra);
       }
-      return ranked;
+
+      if (smart) {
+        return smart.pickQuestions(prioritized, n, state, { clsFilter: cls, subFilter: sub, autoFill: false });
+      }
+      return shuffle(prioritized).slice(0, n);
     };
 
     if (type === 'daily' || type === 'mega') {
       const mixed = [];
       const subs = shuffle(SUBJECTS.map((s) => s.id));
-      let round = 0;
+      const perSub = Math.max(2, Math.ceil(count / subs.length) + 1);
       const seen = new Set();
-      while (mixed.length < count && round < 6) {
-        for (const sid of subs) {
-          if (mixed.length >= count) break;
-          const got = pickForSubject(sid, 4);
-          const pickOne = got.find((q) => !seen.has(q.id));
-          if (pickOne) {
-            mixed.push(pickOne);
-            seen.add(pickOne.id);
+      const buckets = subs.map((sid) => pickForSubject(sid, perSub));
+      let idx = 0;
+      while (mixed.length < count && idx < perSub) {
+        for (let b = 0; b < buckets.length && mixed.length < count; b++) {
+          const cand = buckets[b][idx];
+          if (cand && !seen.has(cand.id)) {
+            mixed.push(cand);
+            seen.add(cand.id);
           }
         }
-        round++;
+        idx++;
       }
       return shuffle(mixed).slice(0, count);
     }
@@ -1295,18 +1376,38 @@
       </button>
 
       ${(() => {
-        const allSubjBank = window.VIDYA_BSEB_FEATURES ? window.VIDYA_BSEB_FEATURES.getSubjBank() : [];
+        const allSubjBank = window.VIDYA_BSEB_FEATURES ? window.VIDYA_BSEB_FEATURES.getSubjBank(state) : [];
         const clsSubj = allSubjBank.filter((q) => String(q.examClass) === String(cls));
         const learnedArr = Array.isArray(state.learnedSubj) ? state.learnedSubj : [];
         const clsLearned = clsSubj.filter((q) => learnedArr.includes(q.id)).length;
         const hi = state.lang === 'hi';
+        const clsMcqCount = ALL_CURATED.filter((q) => Number(q.examClass) === Number(cls)).length + (state.adminQuestions || []).filter((q) => Number(q.examClass) === Number(cls)).length;
         return `
+        <section class="bseb-card" style="margin-top:12px;border-color:rgba(79,70,229,0.35);">
+          <div class="bseb-top">
+            <div>
+              <span class="bseb-badge" style="color:var(--primary);background:var(--primary-soft);">${hi ? `📄 कक्षा 1–12 प्रश्न-पत्र + क्विज़ • 12,000+ बैंक` : `📄 Class 1–12 Question Papers + Quiz • 12,000+ Bank`}</span>
+              <h3 class="bseb-title">${hi ? `कक्षा ${cls} — 10 मॉडल पेपर + विषय पेपर` : `Class ${cls} — 10 Model Papers + Subject Papers`}</h3>
+              <p class="bseb-sub">${hi ? `${clsMcqCount}+ MCQ + हल सहित Subjective • Quiz, Timed Test व PDF पेपर डाउनलोड!` : `${clsMcqCount}+ MCQs + Solved Subjective • Play as Quiz, Timed Test or Save PDF!`}</p>
+            </div>
+            <div class="bseb-count-pill tabular" style="background:linear-gradient(135deg,#4F46E5,#7C3AED);">${clsMcqCount} Qs</div>
+          </div>
+          <div class="bseb-quick-row bseb-quick-2">
+            <button class="bseb-start-btn" id="openPapersHubBtn" style="margin-top:0;background:linear-gradient(135deg,#4F46E5,#7C3AED);">
+              📄 ${hi ? `कक्षा ${cls} प्रश्न-पत्र खोलें` : `Open Class ${cls} Papers`}
+            </button>
+            <button class="bseb-quick-btn" id="openPapersModelBtn">
+              ▶ ${hi ? `मॉडल सेट क्विज़` : `Model Set Quiz`}
+            </button>
+          </div>
+        </section>
+
         <section class="bseb-card" style="margin-top:12px;">
           <div class="bseb-top">
             <div>
-              <span class="bseb-badge">${hi ? `📝 कक्षा 1–12 Subjective Q&A • उत्तर सहित` : `📝 Class 1–12 Subjective Q&A • With Answers`}</span>
-              <h3 class="bseb-title">${hi ? `कक्षा ${cls} — ${clsSubj.length} विषयनिष्ठ प्रश्न व आदर्श उत्तर` : `Class ${cls} — ${clsSubj.length} Subjective Q&A & Model Answers`}</h3>
-              <p class="bseb-sub">${hi ? `2 अंक (लघु) व 5 अंक (दीर्घ) • सभी विषय • याद किए: ${clsLearned}/${clsSubj.length} • कुल 1–12: ${ALL_SUBJ_1_12_COUNT} Q&A` : `2-Mark (Short) & 5-Mark (Long) • All subjects • Learned: ${clsLearned}/${clsSubj.length} • Total 1–12: ${ALL_SUBJ_1_12_COUNT} Q&A`}</p>
+              <span class="bseb-badge">${hi ? `📝 कक्षा 1–12 Subjective Q&A • हल सहित` : `📝 Class 1–12 Subjective Q&A • With Solutions`}</span>
+              <h3 class="bseb-title">${hi ? `कक्षा ${cls} — ${clsSubj.length} विषयनिष्ठ प्रश्न व हल` : `Class ${cls} — ${clsSubj.length} Solved Subjective Q&A`}</h3>
+              <p class="bseb-sub">${hi ? `2 अंक (लघु) व 5 अंक (दीर्घ) • सभी विषय • याद किए: ${clsLearned}/${clsSubj.length} • कुल 1–12: ${allSubjBank.length} Q&A` : `2-Mark (Short) & 5-Mark (Long) • All subjects • Learned: ${clsLearned}/${clsSubj.length} • Total 1–12: ${allSubjBank.length} Q&A`}</p>
             </div>
             <div class="bseb-count-pill tabular">${clsSubj.length} Q&amp;A</div>
           </div>
@@ -1387,9 +1488,19 @@
 
         <section class="pred-home-banner">
           <div>
-            <span class="pred-home-pill">${state.lang === 'hi' ? '🔥 अलग नया बोर्ड • PYQ विश्लेषण' : '🔥 DEDICATED NEW BOARD • PYQ ANALYSIS'}</span>
+            <span class="pred-home-pill">${state.lang === 'hi' ? '🔥 अलग नया बोर्ड • 100+100 मुख्य विषय' : '🔥 DEDICATED 2027 MAIN BOARD • 100+100 PER SUBJECT'}</span>
             <h3>${state.lang === 'hi' ? '2027 संभावित प्रश्न-पत्र बोर्ड' : '2027 Predicted Paper Board'}</h3>
-            <p>${state.lang === 'hi' ? `${((window.VIDYA_BSEB_PRED_OBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_OBJ || []).length)} Obj + ${((window.VIDYA_BSEB_PRED_SUBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_SUBJ || []).length)} Subj — PYQ गैप विश्लेषण, क्विज़, उत्तर कुंजी व PDF!` : `${((window.VIDYA_BSEB_PRED_OBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_OBJ || []).length)} Obj + ${((window.VIDYA_BSEB_PRED_SUBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_SUBJ || []).length)} Subj — PYQ gap analysis, Quiz, Answer Key & PDF!`}</p>
+            <p>${(() => {
+              const pObj = window.VIDYA_PRED_2027_BOARD && window.VIDYA_PRED_2027_BOARD.getPredObj
+                ? window.VIDYA_PRED_2027_BOARD.getPredObj().length
+                : ((window.VIDYA_BSEB_PRED_OBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_OBJ || []).length + (window.VIDYA_BSEB_PRED_100_OBJ || []).length);
+              const pSub = window.VIDYA_PRED_2027_BOARD && window.VIDYA_PRED_2027_BOARD.getPredSubj
+                ? window.VIDYA_PRED_2027_BOARD.getPredSubj().length
+                : ((window.VIDYA_BSEB_PRED_SUBJ || []).length + (window.VIDYA_BSEB_2027_SUPER_SUBJ || []).length + (window.VIDYA_BSEB_PRED_100_SUBJ || []).length);
+              return state.lang === 'hi'
+                ? `${pObj} Obj + ${pSub} Subj (हर मुख्य विषय 100+100) — क्विज़, उत्तर कुंजी व PDF!`
+                : `${pObj} Obj + ${pSub} Subj (100+100 per main subject) — Quiz, Answer Key & PDF!`;
+            })()}</p>
           </div>
           <button class="bseb-start-btn pred-start-btn" id="openPred2027Btn">🎯 ${state.lang === 'hi' ? '2027 बोर्ड खोलें →' : 'Open 2027 Board →'}</button>
         </section>`;
@@ -1482,6 +1593,10 @@
       if (window.VIDYA_BSEB_FEATURES) window.VIDYA_BSEB_FEATURES.openHubSubTab('subjective', { cls: String(state.selectedClass), sub: 'all', marks: 'all' });
       activeTab = 'bseb'; renderActiveTab(); window.scrollTo(0, 0);
     };
+    const oph = document.getElementById('openPapersHubBtn');
+    if (oph && window.VIDYA_PAPERS) oph.onclick = () => window.VIDYA_PAPERS.openQuestionPapers(getFeatureCtx(), { cls: state.selectedClass });
+    const opm = document.getElementById('openPapersModelBtn');
+    if (opm && window.VIDYA_PAPERS) opm.onclick = () => window.VIDYA_PAPERS.openQuestionPapers(getFeatureCtx(), { cls: state.selectedClass, kind: 'model' });
     const ocsp = document.getElementById('openClassSubjPdfBtn');
     if (ocsp) ocsp.onclick = () => {
       if (window.VIDYA_BSEB_FEATURES) window.VIDYA_BSEB_FEATURES.openHubSubTab('pdf', { pdfCls: String(state.selectedClass), pdfSub: 'all', pdfKind: 'subj_all', withAnswers: true });
@@ -1560,6 +1675,10 @@
 
     const panel = document.getElementById('tab-streak');
     panel.innerHTML = `
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:10px;">
+        <button class="btn btn-secondary btn-sm" id="streakBackHomeBtn">← ${tr.navHome}</button>
+        <button class="btn btn-secondary btn-sm" id="streakGoProgBtn">${tr.navProgress} →</button>
+      </div>
       <div class="stat-grid four">
         <div class="stat-box">
           <div class="stat-box-label">🔥 ${tr.dayStreak}</div>
@@ -1613,6 +1732,10 @@
     `;
 
     document.getElementById('calPrev').onclick = () => { calDate.setMonth(calDate.getMonth() - 1); renderStreak(); };
+    const sbh = document.getElementById('streakBackHomeBtn');
+    if (sbh) sbh.onclick = () => { activeTab = 'home'; renderActiveTab(); window.scrollTo(0, 0); };
+    const sgp = document.getElementById('streakGoProgBtn');
+    if (sgp) sgp.onclick = () => { activeTab = 'progress'; renderActiveTab(); window.scrollTo(0, 0); };
     document.getElementById('calNext').onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderStreak(); };
     panel.querySelectorAll('[data-cal]').forEach((btn) => {
       btn.onclick = () => { selectedCalKey = btn.dataset.cal; renderStreak(); };
@@ -1869,7 +1992,8 @@
 
   function getFeatureCtx() {
     return {
-      state, saveState, applyThemeAndLang, renderActiveTab, showToast, playTone, startQuiz, recordExternalResult,
+      state, saveState, applyThemeAndLang, renderActiveTab, showToast, playTone, startQuiz, startCustomQuiz, recordExternalResult,
+      openPapers: () => { if (window.VIDYA_PAPERS) window.VIDYA_PAPERS.openQuestionPapers(getFeatureCtx(), { cls: state.selectedClass }); },
       checkUpdates: () => runAutoUpdateCheck(false),
       syncQuestionsFeed: () => syncRemoteQuestionFeed(),
       awardBonusXp: (pts) => {
@@ -1952,7 +2076,19 @@
           <button class="btn btn-secondary btn-sm" id="setOpenFlashBtn">🃏 ${state.lang === 'hi' ? 'फ्लैशकार्ड' : 'Flashcards'}</button>
           <button class="btn btn-secondary btn-sm" id="setOpenSupportBtn">🛠️ ${state.lang === 'hi' ? 'हेल्प व FAQ' : 'Help & FAQ'}</button>
           <button class="btn btn-secondary btn-sm" id="setReportIssueBtn">🐞 ${state.lang === 'hi' ? 'दिक्कत रिपोर्ट करें' : 'Report Issue'}</button>
+          <button class="btn btn-secondary btn-sm" id="setOpenPapersBtn">📄 ${state.lang === 'hi' ? 'कक्षा 1–12 पेपर' : 'Papers (1–12)'}</button>
         </div>
+      </div>
+
+      <div class="card mt-12" style="border-color:rgba(79,70,229,0.35);background:linear-gradient(135deg,rgba(79,70,229,0.08),var(--surface));">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:6px;">
+          <div style="font-weight:900;font-size:14.5px;">🛡️ ${state.lang === 'hi' ? 'एडमिन पैनल (Admin Panel)' : 'Admin Panel'}</div>
+          <span class="q-tag" style="background:var(--primary-soft);color:var(--primary);">${(state.adminQuestions || []).length + (state.adminSubjQuestions || []).length} ${state.lang === 'hi' ? 'कस्टम' : 'Custom'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:9px;">
+          ${state.lang === 'hi' ? 'नए MCQ/Subjective प्रश्न जोड़ें, प्रश्न-पत्र बनाएँ, टिकट हल करें व Anti-Repeat रीसेट करें।' : 'Add MCQs & Solved Subjective Q&A, build custom Question Papers, manage tickets & reset seen history.'}
+        </div>
+        <button class="btn btn-primary btn-sm" id="openAdminPanelBtn">🛡️ ${state.lang === 'hi' ? 'एडमिन पैनल खोलें' : 'Open Admin Panel'}</button>
       </div>
 
       <div class="card mt-12">
@@ -1998,7 +2134,7 @@
 
       <div class="card mt-12" style="text-align:center;font-size:12px;color:var(--text-3)">
         <strong>VidyaStreak v${APP_VERSION}</strong> (Build ${APP_VERSION_CODE})<br/>
-        Class 1–12 NCERT/CBSE &amp; Bihar Board (BSEB) 2027 • ${getDynamicBsebPool().length} Obj + ${ALL_SUBJ_1_12_COUNT} Subj (1–12) • Auto-Add &amp; Auto-Update
+        Class 1–12 NCERT/CBSE &amp; Bihar Board (BSEB) 2027 • ${ALL_CURATED.length} MCQs + ${ALL_SUBJ_1_12_COUNT} Solved Subj (1–12) • Auto-Add &amp; Auto-Update
       </div>
     `;
 
@@ -2028,6 +2164,10 @@
     if (setSup && window.VIDYA_SUPPORT) setSup.onclick = () => window.VIDYA_SUPPORT.openSupport(getFeatureCtx(), { tab: 'faq' });
     const setRep = document.getElementById('setReportIssueBtn');
     if (setRep && window.VIDYA_SUPPORT) setRep.onclick = () => window.VIDYA_SUPPORT.openSupport(getFeatureCtx(), { tab: 'report' });
+    const setPap = document.getElementById('setOpenPapersBtn');
+    if (setPap && window.VIDYA_PAPERS) setPap.onclick = () => window.VIDYA_PAPERS.openQuestionPapers(getFeatureCtx(), { cls: state.selectedClass });
+    const oap = document.getElementById('openAdminPanelBtn');
+    if (oap && window.VIDYA_ADMIN) oap.onclick = () => window.VIDYA_ADMIN.openAdminPanel(getFeatureCtx());
     const sau = document.getElementById('setAutoUpdate');
     if (sau) sau.onclick = () => {
       state.autoUpdateEnabled = !state.autoUpdateEnabled;
@@ -2190,6 +2330,34 @@
       cls,
       mode: mode || 'practice',
       title,
+      questions,
+      index: 0,
+      answers: new Array(questions.length).fill(null),
+      marked: new Array(questions.length).fill(false),
+      submitted: false,
+      startTime: Date.now(),
+      timeLeft: questions.length * 45,
+      elapsed: 0
+    };
+    reviewFilter = 'all';
+    document.getElementById('quizOverlay').classList.add('open');
+    startQuizTimer();
+    renderQuiz();
+  }
+
+  function startCustomQuiz({ title, cls, mode, questions }) {
+    if (!Array.isArray(questions) || !questions.length) {
+      showToast(state.lang === 'hi' ? 'कोई प्रश्न उपलब्ध नहीं है।' : 'No questions available.');
+      return;
+    }
+    quiz = {
+      type: 'paper',
+      subjectId: null,
+      bsebClsFilter: 'all',
+      bsebSubFilter: 'all',
+      cls: cls || state.selectedClass,
+      mode: mode || 'practice',
+      title: title || { en: 'Question Paper Quiz', hi: 'प्रश्न-पत्र क्विज़' },
       questions,
       index: 0,
       answers: new Array(questions.length).fill(null),
@@ -2742,6 +2910,12 @@
     document.getElementById('resCloseBtn').onclick = closeQuiz;
     document.getElementById('resHomeBtn').onclick = () => { activeTab = 'home'; closeQuiz(); };
     document.getElementById('resNewBtn').onclick = () => {
+      if (quiz.type === 'paper') {
+        const clsNow = quiz.cls;
+        closeQuiz();
+        if (window.VIDYA_PAPERS) window.VIDYA_PAPERS.openQuestionPapers(getFeatureCtx(), { cls: clsNow });
+        return;
+      }
       if (quiz.type === 'wrong' && state.wrongPool.length === 0) {
         activeTab = 'home';
         closeQuiz();
@@ -3049,6 +3223,16 @@
         const so = document.getElementById('supportOverlay');
         if (so && so.classList.contains('open')) {
           so.classList.remove('open');
+          return;
+        }
+        const adm = document.getElementById('adminOverlay');
+        if (adm && adm.classList.contains('open')) {
+          adm.classList.remove('open');
+          return;
+        }
+        const qpo = document.getElementById('papersOverlay');
+        if (qpo && qpo.classList.contains('open')) {
+          qpo.classList.remove('open');
           return;
         }
         const ds = document.getElementById('doubtOverlay');

@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     private static final String ASSET_PREFIX = "file:///android_asset/";
     private static final String OFFICIAL_UPDATE_URL = "https://vidiya-steak.web.app/";
     private static final String VERSION_JSON_URL = "https://vidiya-steak.web.app/version.json";
-    private static final int APP_VERSION_CODE = 8;
+    private static final int APP_VERSION_CODE = 9;
     private static final int MAX_VERSION_BYTES = 32 * 1024;
     private WebView webView;
 

@@ -49,7 +49,7 @@
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
-  function getSubjBank() {
+  function getSubjBank(state) {
     const raw = []
       .concat(root.VIDYA_SUBJ_1TO5 || [])
       .concat(root.VIDYA_SUBJ_6TO8 || [])
@@ -58,12 +58,16 @@
       .concat(root.VIDYA_BSEB_SUBJ_12 || [])
       .concat(root.VIDYA_BSEB_EXTRA_SUBJ || [])
       .concat(root.VIDYA_BSEB_PRED_SUBJ || [])
-      .concat(root.VIDYA_BSEB_2027_SUPER_SUBJ || []);
+      .concat(root.VIDYA_BSEB_2027_SUPER_SUBJ || [])
+      .concat(root.VIDYA_BSEB_PRED_100_SUBJ || [])
+      .concat(root.VIDYA_SUBJ_500 || [])
+      .concat((state && Array.isArray(state.adminSubjQuestions)) ? state.adminSubjQuestions : []);
+    const disabled = new Set((state && Array.isArray(state.disabledQIds)) ? state.disabledQIds : []);
     const seen = new Set();
     const out = [];
     for (let i = 0; i < raw.length; i++) {
       const s = raw[i];
-      if (!s || !s.id) continue;
+      if (!s || !s.id || disabled.has(s.id)) continue;
       const key = `${s.examClass}:${String(s.q && s.q.en || '').trim().toLowerCase()}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -96,9 +100,12 @@
       .concat(root.VIDYA_BSEB_EXTRA_OBJ || [])
       .concat(root.VIDYA_BSEB_PRED_OBJ || [])
       .concat(root.VIDYA_BSEB_2027_SUPER_OBJ || [])
+      .concat(root.VIDYA_BSEB_PRED_100_OBJ || [])
       .concat(root.VIDYA_BSEB_PYQ_UPDATE || [])
+      .concat(root.VIDYA_BANK_1TO12 || [])
+      .concat((state && Array.isArray(state.adminQuestions)) ? state.adminQuestions : [])
       .concat((state && Array.isArray(state.autoQuestions)) ? state.autoQuestions : []);
-    return root.VIDYA_SMART_Q ? root.VIDYA_SMART_Q.dedupePool(raw) : raw;
+    return root.VIDYA_SMART_Q ? root.VIDYA_SMART_Q.dedupePool(raw, state && state.disabledQIds) : raw;
   }
 
   function getGuess2027Obj(state) {
@@ -110,6 +117,8 @@
   let subjCls = '10';
   let subjSub = 'all';
   let subjMarks = 'all'; // 'all' | '2' | '5' | '2027'
+  let subjSearch = '';
+  let subjLimit = 40;
   let openIds = new Set();
   let lbFilter = 'all'; // 'all' | '10' | '12'
 
@@ -172,7 +181,7 @@
     const studentName = profile.name ? esc(profile.name) : 'Student';
     const district = profile.district ? ` • ${esc(profile.district)}` : '';
     const allObj = getObjBank(state);
-    const allSubj = getSubjBank();
+    const allSubj = getSubjBank(state);
 
     const matchCls = (item) => matchClassFilter(item, cfg.cls);
     const matchSub = (item) => cfg.sub === 'all' || item.subject === cfg.sub;
@@ -1253,9 +1262,9 @@
             <p>${hi ? '50% विकल्प नियम (जैसे 100 में से कोई 50 प्रश्न), लाइव टाइमर, बबल शीट और डिवीज़न स्कोरकार्ड!' : 'Authentic 50% choice rule, live exam timer, interactive A/B/C/D bubble sheet & BSEB division scorecard!'}</p>
           </div>
 
-          <div class="pdf-lbl">${hi ? 'कक्षा चुनें' : 'Exam Class'}</div>
-          <div class="bseb-row">
-            ${[['10', hi ? '10वीं मैट्रिक' : '10th Matric'], ['12', hi ? '12वीं इंटर' : '12th Inter'], ['all', hi ? 'दोनों मिक्स' : 'Both Mixed']].map(([v, l]) => `<button class="bseb-pill ${omrCfg.cls === v ? 'active' : ''}" data-omr-cls="${v}">${l}</button>`).join('')}
+          <div class="pdf-lbl">${hi ? 'कक्षा चुनें (1–12)' : 'Exam Class (1–12)'}</div>
+          <div class="bseb-row bseb-scroll">
+            ${[['all', hi ? 'सभी 1–12' : 'All 1–12'], ['10', hi ? '10वीं मैट्रिक' : '10th Matric'], ['12', hi ? '12वीं इंटर' : '12th Inter'], ...Array.from({ length: 12 }, (_, i) => String(i + 1)).filter((c) => c !== '10' && c !== '12').map((c) => [c, hi ? `कक्षा ${c}` : `Class ${c}`])].map(([v, l]) => `<button class="bseb-pill ${omrCfg.cls === v ? 'active' : ''}" data-omr-cls="${v}" style="flex:0 0 auto;padding:7px 12px;">${l}</button>`).join('')}
           </div>
 
           <div class="pdf-lbl">${hi ? 'विषय चुनें' : 'Subject'}</div>
@@ -1502,7 +1511,7 @@
     const panel = document.getElementById('tab-bseb');
     if (!panel) return;
     const hi = state.lang === 'hi';
-    const allSubj = getSubjBank();
+    const allSubj = getSubjBank(state);
     const allObj = getObjBank(state);
     const guessObj = getGuess2027Obj(state);
     ensureProfile(state);
@@ -1519,14 +1528,20 @@
       ['sanskrit', hi ? 'संस्कृत (6–10)' : 'Sanskrit (6–10)']
     ];
 
+    const subjTerm = subjSearch.trim().toLowerCase();
     const filteredSubj = allSubj.filter((s) => {
       if (!matchClassFilter(s, subjCls)) return false;
       if (subjSub !== 'all' && s.subject !== subjSub) return false;
       if (subjMarks === '2' && s.marks !== 2) return false;
       if (subjMarks === '5' && s.marks !== 5) return false;
       if (subjMarks === '2027' && !s.guess2027) return false;
+      if (subjTerm) {
+        const hay = `${s.ch || ''} ${s.q?.en || ''} ${s.q?.hi || ''} ${s.a?.en || ''} ${s.a?.hi || ''}`.toLowerCase();
+        if (!hay.includes(subjTerm)) return false;
+      }
       return true;
     });
+    const visibleSubj = filteredSubj.slice(0, subjLimit);
 
     const learnedCount = allSubj.filter((s) => state.learnedSubj.includes(s.id)).length;
     const totalBseb = allObj.length + allSubj.length;
@@ -1556,7 +1571,7 @@
     let bodyHtml = '';
 
     if (hubSubTab === 'subjective') {
-      const cardsHtml = filteredSubj.map((s) => {
+      const cardsHtml = visibleSubj.map((s) => {
         const sm = SUB_META[s.subject] || SUB_META.math;
         const isOpen = openIds.has(s.id);
         const isLearned = state.learnedSubj.includes(s.id);
@@ -1577,9 +1592,9 @@
             ${isOpen ? `
               <div class="subj-qa-a">
                 <div class="sq-alt">${esc(s.q[state.lang === 'hi' ? 'en' : 'hi'])}</div>
-                <div class="sq-ans-lbl">✓ ${hi ? 'आदर्श उत्तर (Model Answer):' : 'Model Answer:'}</div>
-                <div class="sq-ans-text">${esc(s.a[state.lang])}</div>
-                <div class="sq-ans-alt">${esc(s.a[state.lang === 'hi' ? 'en' : 'hi'])}</div>
+                <div class="sq-ans-lbl">✓ ${hi ? 'हल सहित आदर्श उत्तर (Solved Answer):' : 'Solved Model Answer:'}</div>
+                <div class="sq-ans-text" style="white-space:pre-line">${esc(s.a[state.lang])}</div>
+                <div class="sq-ans-alt" style="white-space:pre-line">${esc(s.a[state.lang === 'hi' ? 'en' : 'hi'])}</div>
                 <div class="sq-actions">
                   <button class="btn-mini ${isLearned ? 'done' : ''}" data-learn-sq="${safeId}">
                     ${isLearned ? (hi ? '✓ याद हो गया (+15 XP)' : '✓ Learned (+15 XP)') : (hi ? '☆ इसे याद चिह्नित करें (+15 XP)' : '☆ Mark Learned (+15 XP)')}
@@ -1592,6 +1607,7 @@
 
       bodyHtml = `
         <div class="bseb-filter-box">
+          <input class="asgn-input" id="subjSearchInput" style="margin-bottom:8px;" value="${esc(subjSearch)}" placeholder="${hi ? '🔍 प्रश्न या हल खोजें...' : '🔍 Search subjective questions or solutions...'}" />
           <div class="bseb-row bseb-scroll">
             ${subjClsOpts.map(([v, l]) => `<button class="bseb-pill ${subjCls === v ? 'active' : ''}" data-sq-cls="${v}" style="flex:0 0 auto;padding:7px 12px;">${l}</button>`).join('')}
           </div>
@@ -1602,7 +1618,7 @@
             ${[['all', hi ? 'सभी' : 'All'], ['2', '2 Marks (Short)'], ['5', '5 Marks (Long)'], ['2027', '★ 2027 Expected']].map(([v, l]) => `<button class="bseb-chip ${subjMarks === v ? 'active' : ''}" data-sq-m="${v}">${l}</button>`).join('')}
           </div>
           <div class="flex-row" style="justify-content:space-between;margin-top:6px;flex-wrap:wrap;gap:6px;">
-            <span style="font-size:12px;color:var(--text-3);font-weight:700;">${filteredSubj.length} ${hi ? 'प्रश्न मिले' : 'questions shown'}</span>
+            <span style="font-size:12px;color:var(--text-3);font-weight:700;">${visibleSubj.length} / ${filteredSubj.length} ${hi ? 'प्रश्न' : 'questions'}</span>
             <div class="flex-row">
               <button class="text-link-btn" id="printCurrentSubjPdf">🖨️ ${hi ? 'PDF प्रिंट' : 'PDF'}</button>
               <button class="text-link-btn" id="expandAllSq">${hi ? 'सभी उत्तर खोलें' : 'Show All'}</button>
@@ -1611,6 +1627,7 @@
           </div>
         </div>
         <div class="sq-list">${cardsHtml || `<p style="text-align:center;color:var(--text-3);padding:24px">${hi ? 'कोई प्रश्न नहीं मिला।' : 'No matching questions.'}</p>`}</div>
+        ${filteredSubj.length > visibleSubj.length ? `<button class="btn btn-secondary w-full mt-12" id="loadMoreSqBtn">${hi ? `और दिखाएँ (${filteredSubj.length - visibleSubj.length} बाकी)` : `Show More (${filteredSubj.length - visibleSubj.length} more)`}</button>` : ''}
       `;
     } else if (hubSubTab === 'guess2027') {
       const g10 = guessObj.filter((q) => q.examClass === 10).length;
@@ -1731,14 +1748,27 @@
     });
 
     if (hubSubTab === 'subjective') {
+      const ssi = document.getElementById('subjSearchInput');
+      if (ssi) {
+        ssi.oninput = (e) => {
+          const pos = e.target.selectionStart;
+          subjSearch = e.target.value;
+          subjLimit = 40;
+          renderBsebHub(ctx);
+          const el = document.getElementById('subjSearchInput');
+          if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} }
+        };
+      }
+      const lmsb = document.getElementById('loadMoreSqBtn');
+      if (lmsb) lmsb.onclick = () => { subjLimit += 40; renderBsebHub(ctx); };
       panel.querySelectorAll('[data-sq-cls]').forEach((b) => {
-        b.onclick = () => { subjCls = b.dataset.sqCls; playTone('click'); renderBsebHub(ctx); };
+        b.onclick = () => { subjCls = b.dataset.sqCls; subjLimit = 40; playTone('click'); renderBsebHub(ctx); };
       });
       panel.querySelectorAll('[data-sq-sub]').forEach((b) => {
-        b.onclick = () => { subjSub = b.dataset.sqSub; playTone('click'); renderBsebHub(ctx); };
+        b.onclick = () => { subjSub = b.dataset.sqSub; subjLimit = 40; playTone('click'); renderBsebHub(ctx); };
       });
       panel.querySelectorAll('[data-sq-m]').forEach((b) => {
-        b.onclick = () => { subjMarks = b.dataset.sqM; playTone('click'); renderBsebHub(ctx); };
+        b.onclick = () => { subjMarks = b.dataset.sqM; subjLimit = 40; playTone('click'); renderBsebHub(ctx); };
       });
       panel.querySelectorAll('[data-toggle-sq]').forEach((b) => {
         b.onclick = () => {
@@ -1778,7 +1808,7 @@
         renderBsebHub(ctx);
       };
       const ea = document.getElementById('expandAllSq');
-      if (ea) ea.onclick = () => { filteredSubj.forEach((s) => openIds.add(s.id)); renderBsebHub(ctx); };
+      if (ea) ea.onclick = () => { visibleSubj.forEach((s) => openIds.add(s.id)); renderBsebHub(ctx); };
       const ca = document.getElementById('collapseAllSq');
       if (ca) ca.onclick = () => { openIds.clear(); renderBsebHub(ctx); };
     } else if (hubSubTab === 'guess2027') {
@@ -2115,7 +2145,7 @@
       if (opts.pdfSub != null) pdfCfg.sub = String(opts.pdfSub);
       if (opts.pdfKind != null && VALID_PDF_KINDS.includes(opts.pdfKind)) pdfCfg.kind = opts.pdfKind;
       if (opts.withAnswers != null) pdfCfg.withAnswers = !!opts.withAnswers;
-      if (opts.omrCls != null && ['10', '12', 'all'].includes(String(opts.omrCls))) omrCfg.cls = String(opts.omrCls);
+      if (opts.omrCls != null && (opts.omrCls === 'all' || (Number(opts.omrCls) >= 1 && Number(opts.omrCls) <= 12))) omrCfg.cls = String(opts.omrCls);
       if (opts.omrGuessOnly != null) omrCfg.guessOnly = !!opts.omrGuessOnly;
     }
   }

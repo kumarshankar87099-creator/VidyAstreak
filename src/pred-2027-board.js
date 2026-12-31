@@ -25,21 +25,28 @@
   let boardSubTab = 'analysis'; // 'analysis' | 'objective' | 'subjective' | 'paper'
   let filterSub = 'all';
   let filterMarks = 'all';      // 'all' | '2' | '5'
+  let predQuizLen = 50;         // 25 | 50 | 100
   let showAnsKey = false;
+  let objKeyLimit = 40;
+  let subjLimit = 40;
+  let predSearch = '';
   let openSubjIds = new Set();
   let paperLang = 'both';       // 'both' | 'hi' | 'en'
   let paperWithAns = true;
+  let paperSub = 'all';
 
   function getPredObj() {
     return []
       .concat(root.VIDYA_BSEB_PRED_OBJ || [])
-      .concat(root.VIDYA_BSEB_2027_SUPER_OBJ || []);
+      .concat(root.VIDYA_BSEB_2027_SUPER_OBJ || [])
+      .concat(root.VIDYA_BSEB_PRED_100_OBJ || []);
   }
 
   function getPredSubj() {
     return []
       .concat(root.VIDYA_BSEB_PRED_SUBJ || [])
-      .concat(root.VIDYA_BSEB_2027_SUPER_SUBJ || []);
+      .concat(root.VIDYA_BSEB_2027_SUPER_SUBJ || [])
+      .concat(root.VIDYA_BSEB_PRED_100_SUBJ || []);
   }
 
   function getPurePyqObj() {
@@ -108,8 +115,8 @@
     const profile = (state && state.profile) || {};
     const stuName = profile.name ? esc(profile.name) : 'Student';
     const district = profile.district ? ` • ${esc(profile.district)}` : '';
-    const objList = getPredObj().filter((q) => matchCls(q, boardCls));
-    const subjList = getPredSubj().filter((s) => matchCls(s, boardCls));
+    const objList = getPredObj().filter((q) => matchCls(q, boardCls) && (paperSub === 'all' || q.subject === paperSub));
+    const subjList = getPredSubj().filter((s) => matchCls(s, boardCls) && (paperSub === 'all' || s.subject === paperSub));
     const shortS = subjList.filter((s) => s.marks === 2);
     const longS = subjList.filter((s) => s.marks === 5);
     const totalMarks = objList.length + subjList.reduce((acc, s) => acc + s.marks, 0);
@@ -158,8 +165,8 @@
             ${paperWithAns ? `
               <div class="pp-model-ans">
                 <div class="pp-ans-lbl">Model Answer / आदर्श उत्तर:</div>
-                ${showEn ? `<p>${esc(s.a.en)}</p>` : ''}
-                ${showHi ? `<p>${esc(s.a.hi)}</p>` : ''}
+                ${showEn ? `<p style="white-space:pre-line">${esc(s.a.en)}</p>` : ''}
+                ${showHi ? `<p style="white-space:pre-line">${esc(s.a.hi)}</p>` : ''}
               </div>
             ` : `<div class="pp-ans-lines"></div>`}
           </div>
@@ -359,7 +366,7 @@
         </div>
 
         <div class="pred-cta-pair">
-          <button class="bseb-start-btn pred-start-btn" data-pquiz="all">⚡ ${hi ? `2027 संभावित क्विज़ (${predObjAll.length} Qs)` : `Start 2027 Predicted Quiz (${predObjAll.length} Qs)`}</button>
+          <button class="bseb-start-btn pred-start-btn" data-pquiz="all">⚡ ${hi ? `2027 संभावित क्विज़ (${Math.min(predQuizLen, predObjAll.length)} Qs)` : `Start 2027 Predicted Quiz (${Math.min(predQuizLen, predObjAll.length)} Qs)`}</button>
           <button class="btn btn-secondary" style="width:100%;" id="predGoPdfQuick">📄 ${hi ? 'संपूर्ण 2027 मॉडल पेपर PDF' : 'Open Full 2027 Model Paper PDF'}</button>
           <button class="btn btn-secondary" style="width:100%;" id="predAskDoubtBtn">💬 ${hi ? 'लाइव डाउट सॉल्वर खोलें' : 'Open Live Doubt Solver'}</button>
         </div>
@@ -378,26 +385,39 @@
       const subCards = subKeys.filter((k) => k !== 'all').map((sid) => {
         const sm = SUB_META[sid];
         const list = predObjAll.filter((q) => q.subject === sid);
+        const subjCnt = predSubjAll.filter((s) => s.subject === sid).length;
         const vh = list.filter((q) => q.prob === 'Very High').length;
+        const qTake = Math.min(predQuizLen, list.length);
         return `
           <div class="pred-sub-card" style="border-top:3px solid ${sm.color}">
             <div class="pred-sub-name" style="color:${sm.color}">${esc(hi ? sm.hi : sm.en)}</div>
-            <div class="pred-sub-cnt">${list.length} MCQs • ${vh} 🔥</div>
-            <button class="btn-mini" style="width:100%;margin-top:6px;" data-pquiz="${esc(sid)}">${hi ? 'क्विज़ खेलें' : 'Start Quiz'}</button>
+            <div class="pred-sub-cnt">${list.length} Obj + ${subjCnt} Subj • ${vh} 🔥</div>
+            <button class="btn-mini" style="width:100%;margin-top:6px;" data-pquiz="${esc(sid)}">${hi ? `क्विज़ (${qTake} Qs)` : `Quiz (${qTake} Qs)`}</button>
           </div>
         `;
       }).join('');
 
-      const filteredObj = predObjAll.filter((q) => filterSub === 'all' || q.subject === filterSub);
+      const pTerm = predSearch.trim().toLowerCase();
+      const filteredObj = predObjAll.filter((q) => {
+        if (filterSub !== 'all' && q.subject !== filterSub) return false;
+        if (pTerm) {
+          const hay = `${q.ch || ''} ${q.q?.en || ''} ${q.q?.hi || ''}`.toLowerCase();
+          if (!hay.includes(pTerm)) return false;
+        }
+        return true;
+      });
+      const visObj = filteredObj.slice(0, objKeyLimit);
       const letters = ['A', 'B', 'C', 'D'];
 
       bodyHtml = `
         <div class="card">
-          <div class="flex-row" style="justify-content:space-between;margin-bottom:8px;">
-            <div class="section-title">⚡ ${hi ? 'सभी विषयों की 2027 क्विज़' : '2027 Predicted Objective Quiz'}</div>
-            <span class="q-tag guess-tag">${predObjAll.length} MCQs</span>
+          <div class="flex-row flex-wrap" style="justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div class="section-title">⚡ ${hi ? 'सभी विषयों की 2027 क्विज़ (100+100)' : '2027 Predicted Objective Quiz (100/Sub)'}</div>
+            <div class="len-chips">
+              ${[25, 50, 100].map((n) => `<button class="len-chip tabular ${predQuizLen === n ? 'active' : ''}" data-pqlen="${n}">${n} Qs</button>`).join('')}
+            </div>
           </div>
-          <button class="bseb-start-btn pred-start-btn" data-pquiz="all">🚀 ${hi ? `फुल 2027 Predicted क्विज़ शुरू करें (${predObjAll.length} Qs)` : `Play Full 2027 Predicted Quiz (${predObjAll.length} Qs)`}</button>
+          <button class="bseb-start-btn pred-start-btn" data-pquiz="all">🚀 ${hi ? `फुल 2027 Predicted क्विज़ शुरू करें (${Math.min(predQuizLen, predObjAll.length)} Qs)` : `Play Full 2027 Predicted Quiz (${Math.min(predQuizLen, predObjAll.length)} Qs)`}</button>
           <div class="pred-sub-grid">${subCards}</div>
         </div>
 
@@ -406,12 +426,14 @@
             <div class="section-title">🗝 ${hi ? 'उत्तर कुंजी व व्याख्या' : 'Answer Key &amp; Explanations'}</div>
             <button class="btn btn-sm ${showAnsKey ? 'btn-primary' : 'btn-secondary'}" id="togglePredAnsKey">${showAnsKey ? (hi ? 'छिपाएँ' : 'Hide') : (hi ? 'सभी उत्तर देखें' : 'Show Key')}</button>
           </div>
+          <input class="asgn-input" id="predSearchInput" style="margin-bottom:8px;" value="${esc(predSearch)}" placeholder="${hi ? '🔍 प्रश्न या विषय खोजें...' : '🔍 Search 2027 questions...'}" />
           <div class="bseb-row bseb-scroll">
             ${subKeys.map((k) => `<button class="bseb-chip ${filterSub === k ? 'active' : ''}" data-psub="${esc(k)}">${k === 'all' ? (hi ? 'सभी' : 'All') : esc(hi ? SUB_META[k].hi : SUB_META[k].en)}</button>`).join('')}
           </div>
           ${showAnsKey ? `
+            <div style="font-size:11.5px;color:var(--text-3);font-weight:700;margin:6px 0;">${visObj.length} / ${filteredObj.length} ${hi ? 'उत्तर दिखाए गए' : 'answers shown'}</div>
             <div class="sq-list" style="margin-top:8px;">
-              ${filteredObj.map((q, i) => {
+              ${visObj.map((q, i) => {
                 const sm = SUB_META[q.subject] || SUB_META.math;
                 const opts = q.opts[state.lang] || q.opts.en;
                 return `
@@ -428,18 +450,25 @@
                 `;
               }).join('')}
             </div>
+            ${filteredObj.length > visObj.length ? `<button class="btn btn-secondary w-full mt-12" id="pMoreObjBtn">${hi ? `और उत्तर देखें (${filteredObj.length - visObj.length} बाकी)` : `Show More (${filteredObj.length - visObj.length} more)`}</button>` : ''}
           ` : `<p style="font-size:12.5px;color:var(--text-3);margin:8px 0 0;">${hi ? 'उत्तर देखने के लिए ऊपर "सभी उत्तर देखें" दबाएँ या पहले क्विज़ खेलें!' : 'Tap "Show Key" above to read answers & explanations, or practice in Quiz mode first!'}</p>`}
         </div>
       `;
     } else if (boardSubTab === 'subjective') {
+      const pTerm = predSearch.trim().toLowerCase();
       const filteredSubj = predSubjAll.filter((s) => {
         if (filterSub !== 'all' && s.subject !== filterSub) return false;
         if (filterMarks === '2' && s.marks !== 2) return false;
         if (filterMarks === '5' && s.marks !== 5) return false;
+        if (pTerm) {
+          const hay = `${s.ch || ''} ${s.q?.en || ''} ${s.q?.hi || ''} ${s.a?.en || ''}`.toLowerCase();
+          if (!hay.includes(pTerm)) return false;
+        }
         return true;
       });
+      const visSubj = filteredSubj.slice(0, subjLimit);
 
-      const cards = filteredSubj.map((s) => {
+      const cards = visSubj.map((s) => {
         const sm = SUB_META[s.subject] || SUB_META.math;
         const isOpen = openSubjIds.has(s.id);
         const isLearned = state.learnedSubj.includes(s.id);
@@ -460,9 +489,9 @@
             ${isOpen ? `
               <div class="subj-qa-a">
                 <div class="sq-alt">${esc(s.q[state.lang === 'hi' ? 'en' : 'hi'])}</div>
-                <div class="sq-ans-lbl">✓ ${hi ? 'आदर्श उत्तर (Model Answer):' : 'Model Answer:'}</div>
-                <div class="sq-ans-text">${esc(s.a[state.lang])}</div>
-                <div class="sq-ans-alt">${esc(s.a[state.lang === 'hi' ? 'en' : 'hi'])}</div>
+                <div class="sq-ans-lbl">✓ ${hi ? 'हल सहित आदर्श उत्तर (Solved Answer):' : 'Solved Model Answer:'}</div>
+                <div class="sq-ans-text" style="white-space:pre-line">${esc(s.a[state.lang])}</div>
+                <div class="sq-ans-alt" style="white-space:pre-line">${esc(s.a[state.lang === 'hi' ? 'en' : 'hi'])}</div>
                 <div class="sq-actions">
                   <button class="btn-mini ${isLearned ? 'done' : ''}" data-plearn="${sid}">
                     ${isLearned ? (hi ? '✓ याद हो गया (+15 XP)' : '✓ Learned (+15 XP)') : (hi ? '☆ इसे याद चिह्नित करें (+15 XP)' : '☆ Mark Learned (+15 XP)')}
@@ -476,6 +505,7 @@
 
       bodyHtml = `
         <div class="bseb-filter-box">
+          <input class="asgn-input" id="predSearchInput" style="margin-bottom:8px;" value="${esc(predSearch)}" placeholder="${hi ? '🔍 2027 Subjective प्रश्न या उत्तर खोजें...' : '🔍 Search 2027 subjective Q&A...'}" />
           <div class="bseb-row bseb-scroll">
             ${subKeys.map((k) => `<button class="bseb-chip ${filterSub === k ? 'active' : ''}" data-psub="${esc(k)}">${k === 'all' ? (hi ? 'सभी विषय' : 'All Subjects') : esc(hi ? SUB_META[k].hi : SUB_META[k].en)}</button>`).join('')}
           </div>
@@ -483,7 +513,7 @@
             ${[['all', hi ? 'सभी' : 'All'], ['2', '2 Marks (Short)'], ['5', '5 Marks (Long)']].map(([v, l]) => `<button class="bseb-chip ${filterMarks === v ? 'active' : ''}" data-pmarks="${v}">${l}</button>`).join('')}
           </div>
           <div class="flex-row" style="justify-content:space-between;margin-top:6px;">
-            <span style="font-size:12px;color:var(--text-3);font-weight:700;">${filteredSubj.length} ${hi ? 'प्रश्न मिले' : 'predicted Q&A'}</span>
+            <span style="font-size:12px;color:var(--text-3);font-weight:700;">${visSubj.length} / ${filteredSubj.length} ${hi ? 'प्रश्न' : 'predicted Q&A'}</span>
             <div class="flex-row">
               <button class="text-link-btn" id="pExpandAll">${hi ? 'सभी खोलें' : 'Show All'}</button>
               <button class="text-link-btn" id="pCollapseAll">${hi ? 'बंद करें' : 'Collapse'}</button>
@@ -491,16 +521,25 @@
           </div>
         </div>
         <div class="sq-list">${cards || `<p style="text-align:center;color:var(--text-3);padding:20px;">No questions.</p>`}</div>
+        ${filteredSubj.length > visSubj.length ? `<button class="btn btn-secondary w-full mt-12" id="pMoreSubjBtn">${hi ? `और प्रश्न देखें (${filteredSubj.length - visSubj.length} बाकी)` : `Show More (${filteredSubj.length - visSubj.length} more)`}</button>` : ''}
       `;
     } else {
-      const totalMarks = predObjAll.length + predSubjAll.reduce((acc, s) => acc + s.marks, 0);
+      if (!subKeys.includes(paperSub)) paperSub = 'all';
+      const pObj = predObjAll.filter((q) => paperSub === 'all' || q.subject === paperSub);
+      const pSubj = predSubjAll.filter((s) => paperSub === 'all' || s.subject === paperSub);
+      const totalMarks = pObj.length + pSubj.reduce((acc, s) => acc + s.marks, 0);
       bodyHtml = `
         <div class="pdf-card">
           <h3>📄 ${hi ? '2027 संभावित मॉडल पेपर (PDF)' : '2027 Predicted Model Paper (PDF)'}</h3>
-          <p class="hub-sub" style="text-align:left;margin-bottom:12px;">${hi ? 'A4 प्रिंटेबल फॉर्मेट — Objective + Subjective (2M & 5M) और Answer Key एक साथ!' : 'Clean A4 printable exam paper combining Objective MCQs + 2M/5M Subjective Q&A + Answer Key!'}</p>
+          <p class="hub-sub" style="text-align:left;margin-bottom:12px;">${hi ? 'A4 प्रिंटेबल फॉर्मेट — किसी भी विषय का 100 Obj + 100 Subj (हल सहित) पेपर और Answer Key एक साथ!' : 'Clean A4 printable exam paper — 100 Obj + 100 Solved Subj per main subject with Answer Key!'}</p>
+
+          <div class="pdf-lbl">${hi ? 'विषय चुनें' : 'Select Subject'}</div>
+          <div class="bseb-row bseb-scroll">
+            ${subKeys.map((k) => `<button class="bseb-chip ${paperSub === k ? 'active' : ''}" data-ppapersub="${esc(k)}">${k === 'all' ? (hi ? 'सभी विषय' : 'All Subjects') : esc(hi ? SUB_META[k].hi : SUB_META[k].en)}</button>`).join('')}
+          </div>
 
           <div class="pdf-preview-stat">
-            <span>📋 ${predObjAll.length} Obj + ${predSubjAll.length} Subj = ${totalMarks} Marks</span>
+            <span>📋 ${pObj.length} Obj + ${pSubj.length} Subj = ${totalMarks} Marks</span>
             <b>2027</b>
           </div>
 
@@ -524,10 +563,13 @@
     panel.innerHTML = heroHtml + bodyHtml;
 
     panel.querySelectorAll('[data-pcls]').forEach((b) => {
-      b.onclick = () => { boardCls = b.dataset.pcls; playTone('click'); renderPred2027Board(ctx); };
+      b.onclick = () => { boardCls = b.dataset.pcls; objKeyLimit = 40; subjLimit = 40; playTone('click'); renderPred2027Board(ctx); };
     });
     panel.querySelectorAll('[data-ptab]').forEach((b) => {
       b.onclick = () => { boardSubTab = b.dataset.ptab; playTone('click'); renderPred2027Board(ctx); };
+    });
+    panel.querySelectorAll('[data-pqlen]').forEach((b) => {
+      b.onclick = () => { predQuizLen = Number(b.dataset.pqlen) || 50; playTone('click'); renderPred2027Board(ctx); };
     });
     panel.querySelectorAll('[data-pquiz]').forEach((b) => {
       b.onclick = () => {
@@ -535,18 +577,37 @@
         startQuiz({
           type: 'pred2027',
           cls: boardCls === '10' ? 10 : boardCls === '12' ? 12 : state.selectedClass,
-          count: 'all',
+          count: predQuizLen,
           mode: state.mode,
           bsebClsFilter: boardCls,
           bsebSubFilter: sub
         });
       };
     });
+    const psi = document.getElementById('predSearchInput');
+    if (psi) {
+      psi.oninput = (e) => {
+        const pos = e.target.selectionStart;
+        predSearch = e.target.value;
+        objKeyLimit = 40;
+        subjLimit = 40;
+        renderPred2027Board(ctx);
+        const el = document.getElementById('predSearchInput');
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} }
+      };
+    }
+    const pmob = document.getElementById('pMoreObjBtn');
+    if (pmob) pmob.onclick = () => { objKeyLimit += 40; renderPred2027Board(ctx); };
+    const pmsb = document.getElementById('pMoreSubjBtn');
+    if (pmsb) pmsb.onclick = () => { subjLimit += 40; renderPred2027Board(ctx); };
+    panel.querySelectorAll('[data-ppapersub]').forEach((b) => {
+      b.onclick = () => { paperSub = b.dataset.ppapersub; playTone('click'); renderPred2027Board(ctx); };
+    });
     panel.querySelectorAll('[data-psub]').forEach((b) => {
-      b.onclick = () => { filterSub = b.dataset.psub; playTone('click'); renderPred2027Board(ctx); };
+      b.onclick = () => { filterSub = b.dataset.psub; objKeyLimit = 40; subjLimit = 40; playTone('click'); renderPred2027Board(ctx); };
     });
     panel.querySelectorAll('[data-pmarks]').forEach((b) => {
-      b.onclick = () => { filterMarks = b.dataset.pmarks; playTone('click'); renderPred2027Board(ctx); };
+      b.onclick = () => { filterMarks = b.dataset.pmarks; subjLimit = 40; playTone('click'); renderPred2027Board(ctx); };
     });
     const pgp = document.getElementById('predGoPdfQuick');
     if (pgp) pgp.onclick = () => { boardSubTab = 'paper'; playTone('click'); renderPred2027Board(ctx); };
@@ -583,11 +644,9 @@
     });
     const ea = document.getElementById('pExpandAll');
     if (ea) ea.onclick = () => {
-      predSubjAll.forEach((s) => {
-        if ((filterSub === 'all' || s.subject === filterSub) && (filterMarks === 'all' || String(s.marks) === filterMarks)) {
-          openSubjIds.add(s.id);
-        }
-      });
+      predSubjAll.filter((s) => (filterSub === 'all' || s.subject === filterSub) && (filterMarks === 'all' || String(s.marks) === filterMarks))
+        .slice(0, subjLimit)
+        .forEach((s) => openSubjIds.add(s.id));
       renderPred2027Board(ctx);
     };
     const ca = document.getElementById('pCollapseAll');

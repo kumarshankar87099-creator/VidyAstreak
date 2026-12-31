@@ -259,14 +259,10 @@
   }
 
   function matchesClassBand(q, cls) {
-    if (q.examClass) {
-      if (cls <= 10) return Number(q.examClass) === 10 || cls >= 8;
-      return Number(q.examClass) === 12;
-    }
-    if (Array.isArray(q.bands)) {
-      const band = cls <= 2 ? '1-2' : cls <= 5 ? '3-5' : cls <= 8 ? '6-8' : cls <= 10 ? '9-10' : '11-12';
-      return q.bands.includes(band);
-    }
+    if (q.examClass) return Number(q.examClass) === cls;
+    const band = cls <= 2 ? '1-2' : cls <= 5 ? '3-5' : cls <= 8 ? '6-8' : cls <= 10 ? '9-10' : '11-12';
+    if (q.band) return q.band === band;
+    if (Array.isArray(q.bands)) return q.bands.includes(band);
     return true;
   }
 
@@ -281,28 +277,31 @@
 
     const bank = gatherObjBank(state);
     const mem = state.qMemory || {};
+    const seenSet = new Set(Array.isArray(state.seenIds) ? state.seenIds : []);
+    const recentSet = new Set(Array.isArray(state.recentQIds) ? state.recentQIds : []);
     const wrongSet = new Set(Array.isArray(state.wrongPool) ? state.wrongPool : []);
 
     let pool = bank.filter((q) => chosenSub === 'all' ? true : q.subject === chosenSub);
     if (!pool.length) pool = bank;
 
-    // Score each question for personalized AI selection
+    // Score each question for personalized AI selection (strictly anti-repeat!)
     const scored = pool.map((q) => {
       let score = Math.random() * 5;
       const inBand = matchesClassBand(q, cls);
       const isWrong = wrongSet.has(q.id) || (mem[q.id] && mem[q.id].wrongTag);
-      const seenCount = (mem[q.id] && mem[q.id].seen) || 0;
+      const isSeen = seenSet.has(q.id) || ((mem[q.id] && mem[q.id].seen) || 0) > 0;
+      const isRecent = recentSet.has(q.id);
 
-      if (inBand) score += 20;
+      if (inBand) score += 35;
+      if (isRecent) score -= 50;
+      if (!isSeen) score += 25;
       if (focus === 'mistakes' && isWrong) score += 50;
       if (focus === 'weak' && q.subject === weakInfo.sub) score += 35;
       if (focus === 'exam2027' && (q.super2027 || q.guess2027 || q.pred2027 || q.pyqUpdate)) score += 38;
       if (focus === 'adaptive') {
-        if (isWrong) score += 28;
+        if (isWrong && !isRecent) score += 22;
         if (q.subject === weakInfo.sub) score += 18;
-        if (seenCount === 0) score += 16;
       }
-      if (seenCount === 0) score += 8;
       return { q, score };
     });
 
@@ -311,9 +310,9 @@
 
     // Fill shortfall with generated math questions when subject is math or all
     const customQs = [];
-    if (picked.length < count && (chosenSub === 'math' || chosenSub === 'all') && root.VIDYA_MATH && typeof root.VIDYA_MATH.generateMathQuestion === 'function') {
+    if (picked.length < count && (chosenSub === 'math' || chosenSub === 'all') && root.VIDYA_MATH && typeof root.VIDYA_MATH.generateMathForClass === 'function') {
       while (picked.length < count) {
-        const gm = root.VIDYA_MATH.generateMathQuestion(cls);
+        const gm = root.VIDYA_MATH.generateMathForClass(cls);
         if (!gm || !gm.id) break;
         customQs.push(gm);
         picked.push(gm);
@@ -323,7 +322,7 @@
     // Pick up to 2 matching subjective model questions
     let subjIds = [];
     if (includeSubj && root.VIDYA_BSEB_FEATURES && typeof root.VIDYA_BSEB_FEATURES.getSubjBank === 'function') {
-      const sBank = root.VIDYA_BSEB_FEATURES.getSubjBank();
+      const sBank = root.VIDYA_BSEB_FEATURES.getSubjBank(state);
       const sFiltered = sBank.filter((s) => {
         const subOk = chosenSub === 'all' ? true : s.subject === chosenSub;
         const clsOk = !s.examClass || (cls <= 5 ? s.examClass <= 5 : cls <= 8 ? (s.examClass >= 6 && s.examClass <= 8) : cls <= 10 ? (s.examClass === 9 || s.examClass === 10) : (s.examClass === 11 || s.examClass === 12));
@@ -444,10 +443,10 @@
     return (asgn.qIds || []).map((id) => bankMap[id]).filter(Boolean);
   }
 
-  function resolveSubj(asgn) {
+  function resolveSubj(asgn, state) {
     if (!root.VIDYA_BSEB_FEATURES || typeof root.VIDYA_BSEB_FEATURES.getSubjBank !== 'function') return [];
     const sMap = {};
-    root.VIDYA_BSEB_FEATURES.getSubjBank().forEach((s) => { if (s && s.id) sMap[s.id] = s; });
+    root.VIDYA_BSEB_FEATURES.getSubjBank(state).forEach((s) => { if (s && s.id) sMap[s.id] = s; });
     return (asgn.subjIds || []).map((id) => sMap[id]).filter(Boolean);
   }
 
@@ -695,7 +694,7 @@
       const a = getActive();
       if (!a) { tab = 'list'; return renderList(); }
       const qList = resolveQuestions(a, state);
-      const sList = resolveSubj(a);
+      const sList = resolveSubj(a, state);
       const lang = hi ? 'hi' : 'en';
       const answered = (a.answers || []).filter((x) => x !== null).length;
       const pct = qList.length ? Math.round((answered / qList.length) * 100) : 0;
